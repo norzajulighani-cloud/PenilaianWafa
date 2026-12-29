@@ -287,10 +287,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return s;
     }
 
+    function formatJilidLabel(val) {
+        const v = String(val || '').trim();
+        if (!v) return '';
+        if (/^[1-5]$/.test(v)) return `Wafa ${v}`;
+        if (/^juz\s+\d+$/i.test(v)) return `Al-Qur'an ${v}`;
+        return v;
+    }
+
     function formatBukuTitle(jilid) {
-        const j = (jilid || '').trim();
+        const j = String(jilid || '').trim();
         if (!j) return 'Tilawah Wafa ...';
+        if (/^[1-5]$/.test(j)) return `Tilawah Wafa ${j}`;
         if (/^wafa\s+\d+$/i.test(j)) return 'Tilawah ' + j;
+        if (/^juz\s+\d+$/i.test(j)) return `Al-Qur'an ${j}`;
         return j;
     }
 
@@ -504,7 +514,28 @@ document.addEventListener('DOMContentLoaded', () => {
             dateSelect.appendChild(opt);
         });
 
-        activeDate = dates[0] || '';
+        // Pilih tanggal default secara cerdas: cocokkan tanggal hari ini, atau tanggal terakhir yang sudah terisi nilai
+        const months = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+        const now = new Date();
+        const todayTag = `${now.getDate()} ${months[now.getMonth()]}`;
+        let defaultDate = dates.find(d => d.toLowerCase().includes(todayTag));
+
+        if (!defaultDate) {
+            const filledDateSet = new Set();
+            (currentSheetData.blocks || []).forEach(b => {
+                b.students.forEach(s => {
+                    Object.keys(s.scoresByDate || {}).forEach(dt => filledDateSet.add(dt));
+                });
+            });
+            for (let i = dates.length - 1; i >= 0; i--) {
+                if (filledDateSet.has(dates[i])) {
+                    defaultDate = dates[i];
+                    break;
+                }
+            }
+        }
+
+        activeDate = defaultDate || dates[0] || '';
         dateSelect.value = activeDate;
 
         // Populate Block Pills
@@ -556,7 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
         opts.forEach(val => {
             const opt = document.createElement('option');
             opt.value = val;
-            opt.textContent = val;
+            opt.textContent = formatJilidLabel(val);
             jilidSelect.appendChild(opt);
         });
 
@@ -611,10 +642,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const summaryParts = [];
             if (hasBaca) summaryParts.push(`Baca: ${score.baca}`);
             if (hasTulis) summaryParts.push(`Tulis: ${score.tulis}`);
-            if (score.jilid || score.hal) summaryParts.push(`${score.jilid || ''} Hal. ${score.hal || '-'}`.trim());
+            if (score.jilid || score.hal) summaryParts.push(`${formatJilidLabel(score.jilid)} Hal. ${score.hal || '-'}`.trim());
 
             const fallbackPrev = (student.latestJilid || student.latestHal)
-                ? `Terakhir: ${student.latestJilid || ''} Hal. ${student.latestHal || '-'}`
+                ? `Terakhir: ${formatJilidLabel(student.latestJilid)} Hal. ${student.latestHal || '-'}`.trim()
                 : 'Belum ada nilai tanggal ini';
 
             const card = document.createElement('div');
@@ -662,8 +693,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const prevEl = document.getElementById('modal-prev-info');
         if (student.latestJilid || student.latestHal) {
+            const prevJilidText = formatJilidLabel(student.latestJilid) || '-';
             prevEl.innerHTML = `
-                <span>Capaian terakhir: <strong>${student.latestJilid || '-'} Hal. ${student.latestHal || '-'}</strong></span>
+                <span>Capaian terakhir: <strong>${prevJilidText} Hal. ${student.latestHal || '-'}</strong></span>
                 <button type="button" class="btn-next-hal-mini" id="btn-quick-next-hal">Lanjut +1 Hal</button>
             `;
             document.getElementById('btn-quick-next-hal').addEventListener('click', () => {
@@ -702,7 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!exists && val) {
             const opt = document.createElement('option');
             opt.value = val;
-            opt.textContent = val;
+            opt.textContent = formatJilidLabel(val);
             selectEl.appendChild(opt);
         }
     }
