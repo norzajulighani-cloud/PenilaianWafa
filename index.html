@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Portal Penilaian &amp; RPP Wafa — SDIT Ihsanul Amal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- =======================================================
+         TOP BAR (APP HEADER)
+    ======================================================== -->
+    <header class="app-topbar no-print">
+        <div class="topbar-left">
+            <button type="button" class="icon-btn hidden" id="btn-back-teachers" title="Ganti Guru / Halaqah">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div class="brand-compact">
+                <span class="brand-dot"></span>
+                <span class="brand-name">Portal Wafa</span>
+            </div>
+        </div>
+
+        <div class="topbar-center">
+            <span class="connection-pill demo" id="connection-pill" title="Status Koneksi Google Sheet">
+                <span class="conn-dot"></span>
+                <span id="connection-label">Mode Demo Lokal</span>
+            </span>
+        </div>
+
+        <div class="topbar-right">
+            <button type="button" class="icon-btn" id="btn-open-settings" title="Pengaturan Google Sheet, TTD & Cadangan">
+                <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- =======================================================
+         VIEW 1: PILIH GURU / HALAQAH (LANDING)
+    ======================================================== -->
+    <main class="view-screen active no-print" id="view-teachers">
+        <div class="hero-section">
+            <div class="hero-badge">SDIT IHSANUL AMAL</div>
+            <h1 class="hero-title">Pilih Guru Halaqah</h1>
+            <p class="hero-subtitle">PENILAIAN WAFA &amp; GENERATOR RPP OTOMATIS</p>
+            <div class="gold-divider"></div>
+        </div>
+
+        <div class="container-narrow">
+            <div class="search-box-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="search-teacher" placeholder="Cari nama ustaz / ustazah...">
+            </div>
+
+            <div class="teacher-group-card">
+                <div class="group-card-header">
+                    <h2>Daftar Pengampu Wafa</h2>
+                    <button type="button" class="btn-ghost-gold" id="btn-refresh-sheets" title="Muat ulang daftar tab dari Google Sheet">
+                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                        <span>Sinkronkan</span>
+                    </button>
+                </div>
+
+                <div class="teacher-grid" id="teacher-grid">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div class="quick-rpp-banner" id="btn-direct-rpp">
+                <div class="banner-icon">📄</div>
+                <div class="banner-text">
+                    <strong>Buka Arsip &amp; Cetak RPP A4</strong>
+                    <span id="rpp-archive-count">0 dokumen RPP tersimpan di perangkat ini</span>
+                </div>
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+        </div>
+    </main>
+
+    <!-- =======================================================
+         VIEW 2: WORKSPACE PENILAIAN ANANDA
+    ======================================================== -->
+    <main class="view-screen no-print" id="view-grading">
+        <div class="workspace-header">
+            <div class="mode-pill" id="teacher-mode-badge">✓ PENGAMPU WAFA</div>
+            <h1 class="workspace-title" id="active-teacher-title">Nor Zajuli Ghani, S.Pd</h1>
+            <p class="workspace-subtitle">PENILAIAN HARIAN &amp; RPP OTOMATIS</p>
+        </div>
+
+        <div class="container-main">
+            <!-- Session Controls Card -->
+            <section class="session-panel">
+                <div class="session-grid">
+                    <div class="session-field">
+                        <label for="session-date-select">Tanggal Pertemuan</label>
+                        <select id="session-date-select"></select>
+                    </div>
+                    <div class="session-field">
+                        <label for="session-pertemuan-input">Pertemuan Ke-</label>
+                        <div class="stepper-input">
+                            <button type="button" id="btn-pertemuan-minus">−</button>
+                            <input type="text" id="session-pertemuan-input" value="1" inputmode="numeric">
+                            <button type="button" id="btn-pertemuan-plus">+</button>
+                        </div>
+                    </div>
+                    <div class="session-field">
+                        <label>Metode Sesi (Semua Ananda)</label>
+                        <div class="segmented-toggle" id="method-toggle">
+                            <button type="button" class="seg-btn active" data-method="BSK">BSK (Klasikal)</button>
+                            <button type="button" class="seg-btn" data-method="BSP">BSP (Privat)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Class Block Pills (e.g. Kelas 4 / Kelas 5) -->
+                <div class="block-pills-row" id="block-pills-row">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- Search Bar -->
+            <div class="search-box-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="search-student" placeholder="Cari nama ananda atau kelas...">
+            </div>
+
+            <!-- Live Stats & RPP Reference Banner -->
+            <div class="stats-strip">
+                <div class="stat-item">
+                    <span class="stat-label">Progres Nilai:</span>
+                    <strong id="stat-progress">0 / 0 Ananda</strong>
+                </div>
+                <div class="stat-item rpp-ref-indicator" id="stat-rpp-ref">
+                    <span class="stat-label">Acuan RPP:</span>
+                    <strong id="stat-rpp-student">Belum dipilih (tap kartu ananda)</strong>
+                </div>
+            </div>
+
+            <!-- Legend for Status Dots -->
+            <div class="dots-legend">
+                <span><i class="dot dot-tulis"></i> Nilai Tulis</span>
+                <span><i class="dot dot-baca"></i> Nilai Baca</span>
+                <span><i class="dot dot-jilid"></i> Jilid &amp; Hal</span>
+                <span>⭐ Acuan RPP</span>
+            </div>
+
+            <!-- Student Cards Grid -->
+            <div class="student-grid" id="student-grid">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </main>
+
+    <!-- =======================================================
+         VIEW 3: EDITOR & CETAK RPP (A4 TIMES NEW ROMAN 12PT)
+    ======================================================== -->
+    <main class="view-screen" id="view-rpp">
+        <div class="rpp-workspace">
+            <!-- Collapsible Editor Panel (Desktop left, Mobile drawer/top toggle) -->
+            <aside class="rpp-editor-panel no-print" id="rpp-editor-panel">
+                <div class="rpp-panel-header">
+                    <div>
+                        <h2>Editor RPP (A4 · 12pt)</h2>
+                        <p>Sinkron dua arah langsung dengan lembar kertas</p>
+                    </div>
+                    <button type="button" class="icon-btn-dark" id="btn-toggle-rpp-panel" title="Tutup Panel Editor">✕</button>
+                </div>
+
+                <!-- Document Manager -->
+                <div class="rpp-doc-bar">
+                    <div class="form-group-dark">
+                        <label for="rpp-doc-selector">Dokumen RPP Aktif</label>
+                        <select id="rpp-doc-selector"></select>
+                    </div>
+                    <div class="rpp-doc-actions">
+                        <button type="button" class="btn-dark-sm" id="btn-rpp-new">+ Baru</button>
+                        <button type="button" class="btn-dark-sm" id="btn-rpp-copy">Salin</button>
+                        <button type="button" class="btn-dark-sm danger" id="btn-rpp-delete">Hapus</button>
+                    </div>
+                </div>
+
+                <!-- Editor Tabs -->
+                <div class="rpp-subtabs">
+                    <button type="button" class="rpp-tab-btn active" data-rpptab="rpptab-meta">Identitas</button>
+                    <button type="button" class="rpp-tab-btn" data-rpptab="rpptab-5p">Kegiatan 5P</button>
+                    <button type="button" class="rpp-tab-btn" data-rpptab="rpptab-ttd">TTD &amp; Alat</button>
+                </div>
+
+                <div class="rpp-tab-body">
+                    <!-- Subtab: Identitas -->
+                    <div class="rpp-tab-pane active" id="rpptab-meta">
+                        <div class="form-group-dark">
+                            <label>Judul Dokumen (Daftar) <button type="button" class="btn-apply-all hidden-apply"></button></label>
+                            <input type="text" id="input-doc-title" placeholder="Contoh: Kelas 4 Pertemuan 1">
+                        </div>
+                        <div class="form-group-dark">
+                            <label data-sync-label="judul-rpp">Judul RPP (Di Kertas)</label>
+                            <textarea id="input-judul-rpp" class="sync-input auto-resize" rows="2"></textarea>
+                        </div>
+                        <div class="grid-2-dark">
+                            <div class="form-group-dark">
+                                <label data-sync-label="buku">Buku</label>
+                                <input type="text" id="input-buku" class="sync-input">
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="pertemuan">Pertemuan</label>
+                                <input type="text" id="input-pertemuan" class="sync-input">
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="aspek">Aspek</label>
+                                <input type="text" id="input-aspek" class="sync-input">
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="kelas">Kelas</label>
+                                <input type="text" id="input-kelas" class="sync-input">
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="materi">Materi</label>
+                                <input type="text" id="input-materi" class="sync-input">
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="semester">Semester</label>
+                                <input type="text" id="input-semester" class="sync-input">
+                            </div>
+                        </div>
+                        <div class="form-group-dark">
+                            <label data-sync-label="indikator">Indikator</label>
+                            <textarea id="input-indikator" class="sync-input auto-resize" rows="2"></textarea>
+                        </div>
+                        <div class="form-group-dark">
+                            <label data-sync-label="waktu-total">Waktu (Menit)</label>
+                            <input type="text" id="input-waktu-total" class="sync-input">
+                        </div>
+                    </div>
+
+                    <!-- Subtab: Kegiatan 5P -->
+                    <div class="rpp-tab-pane" id="rpptab-5p">
+                        <div class="preset-5p-bar">
+                            <span>Isi Cepat P3 &amp; P4:</span>
+                            <button type="button" class="btn-chip-gold" id="btn-p4-bsk">Format BSK</button>
+                            <button type="button" class="btn-chip-gold" id="btn-p4-bsp">Format BSP</button>
+                        </div>
+
+                        <div class="kegiatan-box-dark">
+                            <h4>P1 — Pembukaan</h4>
+                            <div class="form-group-dark">
+                                <label data-sync-label="p1-keg">Kegiatan P1</label>
+                                <textarea id="input-p1-keg" class="sync-input auto-resize" rows="2"></textarea>
+                            </div>
+                            <div class="grid-2-dark">
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p1-sarana">Sarana P1</label>
+                                    <textarea id="input-p1-sarana" class="sync-input auto-resize" rows="1"></textarea>
+                                </div>
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p1-waktu">Waktu P1</label>
+                                    <input type="text" id="input-p1-waktu" class="sync-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kegiatan-box-dark">
+                            <h4>P2 — Pengulangan</h4>
+                            <div class="form-group-dark">
+                                <label data-sync-label="p2-keg">Kegiatan P2</label>
+                                <textarea id="input-p2-keg" class="sync-input auto-resize" rows="2"></textarea>
+                            </div>
+                            <div class="grid-2-dark">
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p2-sarana">Sarana P2</label>
+                                    <textarea id="input-p2-sarana" class="sync-input auto-resize" rows="1"></textarea>
+                                </div>
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p2-waktu">Waktu P2</label>
+                                    <input type="text" id="input-p2-waktu" class="sync-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kegiatan-box-dark">
+                            <h4>P3 — Penanaman Konsep</h4>
+                            <div class="form-group-dark">
+                                <label data-sync-label="p3-keg">Kegiatan P3</label>
+                                <textarea id="input-p3-keg" class="sync-input auto-resize" rows="3"></textarea>
+                            </div>
+                            <div class="grid-2-dark">
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p3-sarana">Sarana P3</label>
+                                    <textarea id="input-p3-sarana" class="sync-input auto-resize" rows="1"></textarea>
+                                </div>
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p3-waktu">Waktu P3</label>
+                                    <input type="text" id="input-p3-waktu" class="sync-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kegiatan-box-dark">
+                            <h4>P4 — Penerapan</h4>
+                            <div class="form-group-dark">
+                                <label data-sync-label="p4-keg">Kegiatan P4</label>
+                                <textarea id="input-p4-keg" class="sync-input auto-resize" rows="3"></textarea>
+                            </div>
+                            <div class="grid-2-dark">
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p4-sarana">Sarana P4</label>
+                                    <textarea id="input-p4-sarana" class="sync-input auto-resize" rows="1"></textarea>
+                                </div>
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p4-waktu">Waktu P4</label>
+                                    <input type="text" id="input-p4-waktu" class="sync-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kegiatan-box-dark">
+                            <h4>P5 — Penutup</h4>
+                            <div class="form-group-dark">
+                                <label data-sync-label="p5-keg">Kegiatan P5</label>
+                                <textarea id="input-p5-keg" class="sync-input auto-resize" rows="2"></textarea>
+                            </div>
+                            <div class="grid-2-dark">
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p5-sarana">Sarana P5</label>
+                                    <textarea id="input-p5-sarana" class="sync-input auto-resize" rows="1"></textarea>
+                                </div>
+                                <div class="form-group-dark">
+                                    <label data-sync-label="p5-waktu">Waktu P5</label>
+                                    <input type="text" id="input-p5-waktu" class="sync-input">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subtab: TTD, Logo & Alat -->
+                    <div class="rpp-tab-pane" id="rpptab-ttd">
+                        <div class="form-group-dark">
+                            <label data-sync-label="logo">Logo Wafa</label>
+                            <input type="file" id="logo-input" accept="image/*" class="file-dark">
+                        </div>
+
+                        <div class="grid-2-dark">
+                            <div class="form-group-dark">
+                                <label data-sync-label="tempat">Tempat</label>
+                                <input type="text" id="input-tempat" placeholder="Sungai Sandung">
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="tanggal_raw">Tanggal</label>
+                                <input type="date" id="input-tanggal_raw">
+                            </div>
+                        </div>
+
+                        <div class="kegiatan-box-dark">
+                            <h4>Pihak Kiri (Kepala Sekolah)</h4>
+                            <div class="form-group-dark">
+                                <label data-sync-label="jabatan-1">Jabatan Kiri</label>
+                                <textarea id="input-jabatan-1" class="sync-input auto-resize" rows="2"></textarea>
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="nama-1">Nama Kiri</label>
+                                <input type="text" id="input-nama-1" class="sync-input">
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="ttd-1">Foto TTD Kepsek (Opsional)</label>
+                                <div class="ttd-upload-row">
+                                    <input type="file" id="input-ttd-1" accept="image/*" class="file-dark">
+                                    <button type="button" class="btn-dark-sm danger" id="btn-clear-ttd-1" title="Hapus TTD Kepsek">Hapus</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kegiatan-box-dark">
+                            <h4>Pihak Kanan (Guru Pengampu)</h4>
+                            <div class="form-group-dark">
+                                <label data-sync-label="jabatan-2">Jabatan Kanan</label>
+                                <textarea id="input-jabatan-2" class="sync-input auto-resize" rows="2"></textarea>
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="nama-2">Nama Kanan</label>
+                                <input type="text" id="input-nama-2" class="sync-input">
+                            </div>
+                            <div class="form-group-dark">
+                                <label data-sync-label="ttd-2">Foto TTD Guru (PNG/JPG)</label>
+                                <div class="ttd-upload-row">
+                                    <input type="file" id="input-ttd-2" accept="image/*" class="file-dark">
+                                    <button type="button" class="btn-dark-sm danger" id="btn-clear-ttd-2" title="Hapus TTD Guru">Hapus</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Find & Replace -->
+                        <div class="kegiatan-box-dark">
+                            <h4>Cari &amp; Ganti Kata (Semua RPP)</h4>
+                            <div class="form-group-dark">
+                                <input type="text" id="input-find" placeholder="Kata dicari...">
+                            </div>
+                            <div class="form-group-dark">
+                                <input type="text" id="input-replace" placeholder="Ganti dengan...">
+                            </div>
+                            <button type="button" class="btn-gold-full" id="btn-replace-all">Ganti di Semua Dokumen</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sticky Print Actions -->
+                <div class="rpp-panel-footer">
+                    <button type="button" class="btn-print-outline" id="btn-print-current">Cetak Hal. Ini</button>
+                    <button type="button" class="btn-print-gold" id="btn-print-all">Cetak Semua (PDF A4)</button>
+                </div>
+            </aside>
+
+            <!-- A4 Preview Area -->
+            <section class="rpp-preview-stage" id="rpp-preview-stage">
+                <div class="rpp-stage-toolbar no-print">
+                    <button type="button" class="btn-dark-sm" id="btn-open-rpp-panel">✏️ Edit Panel RPP</button>
+                    <div class="stage-print-quick">
+                        <button type="button" class="btn-dark-sm" id="btn-zoom-out">−</button>
+                        <span id="zoom-level">100%</span>
+                        <button type="button" class="btn-dark-sm" id="btn-zoom-in">+</button>
+                    </div>
+                </div>
+
+                <div class="preview-container" id="preview-container">
+                    <!-- Rendered A4 pages go here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- =======================================================
+         FLOATING BOTTOM DOCK (MOBILE-FIRST NAVIGATION)
+    ======================================================== -->
+    <nav class="floating-dock hidden no-print" id="floating-dock">
+        <button type="button" class="dock-btn active" data-dock="view-grading">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Ananda</span>
+        </button>
+
+        <button type="button" class="dock-btn dock-primary-action" id="btn-submit-session" title="Kirim nilai ke Google Sheet sekaligus buat RPP">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Simpan &amp; Buat RPP</span>
+        </button>
+
+        <button type="button" class="dock-btn" data-dock="view-rpp">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>RPP A4 <em class="dock-badge" id="dock-rpp-count">0</em></span>
+        </button>
+    </nav>
+
+    <!-- =======================================================
+         BOTTOM SHEET MODAL: PENILAIAN ANANDA (MOBILE-FRIENDLY)
+    ======================================================== -->
+    <div class="modal-backdrop hidden no-print" id="student-modal-backdrop">
+        <div class="bottom-sheet" id="student-modal">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <div class="sheet-student-info">
+                    <div class="avatar-gold" id="modal-avatar">AD</div>
+                    <div>
+                        <h3 id="modal-student-name">Nama Ananda</h3>
+                        <p id="modal-student-meta">Kelas 4A Dayak · NIPD 1280</p>
+                    </div>
+                </div>
+                <button type="button" class="icon-btn-dark" id="btn-close-student-modal">✕</button>
+            </div>
+
+            <div class="sheet-body">
+                <!-- Previous Achievement Banner -->
+                <div class="prev-progress-pill" id="modal-prev-info">
+                    Pertemuan lalu: Belum ada catatan
+                </div>
+
+                <!-- Nilai Baca (Rubrik Wafa Membaca) -->
+                <div class="grade-section">
+                    <div class="grade-section-header">
+                        <label>Nilai Baca (Wafa Membaca)</label>
+                        <span class="grade-selected-badge" id="badge-nilai-baca">Belum diisi</span>
+                    </div>
+                    <div class="rubric-chips" id="chips-nilai-baca">
+                        <button type="button" class="rubric-chip pass" data-baca="95"><strong>95</strong><span>A+ (0)</span></button>
+                        <button type="button" class="rubric-chip pass" data-baca="90"><strong>90</strong><span>A (-1)</span></button>
+                        <button type="button" class="rubric-chip pass" data-baca="85"><strong>85</strong><span>B+ (-2)</span></button>
+                        <button type="button" class="rubric-chip pass" data-baca="80"><strong>80</strong><span>B (-3)</span></button>
+                        <button type="button" class="rubric-chip repeat" data-baca="75"><strong>75</strong><span>C+ (-4)</span></button>
+                        <button type="button" class="rubric-chip repeat" data-baca="70"><strong>70</strong><span>C (-5)</span></button>
+                        <button type="button" class="rubric-chip repeat" data-baca="65"><strong>65</strong><span>D (-6)</span></button>
+                    </div>
+                    <p class="rubric-desc" id="desc-nilai-baca">Pilih predikat baca sesuai ketepatan makhraj &amp; jumlah kesalahan.</p>
+                </div>
+
+                <!-- Nilai Tulis (Rubrik Wafa Menulis) -->
+                <div class="grade-section">
+                    <div class="grade-section-header">
+                        <label>Nilai Tulis (Wafa Menulis)</label>
+                        <span class="grade-selected-badge" id="badge-nilai-tulis">Belum diisi</span>
+                    </div>
+                    <div class="rubric-chips cols-4" id="chips-nilai-tulis">
+                        <button type="button" class="rubric-chip pass" data-tulis="85"><strong>85</strong><span>B+</span></button>
+                        <button type="button" class="rubric-chip pass" data-tulis="80"><strong>80</strong><span>B</span></button>
+                        <button type="button" class="rubric-chip repeat" data-tulis="75"><strong>75</strong><span>B-</span></button>
+                        <button type="button" class="rubric-chip repeat" data-tulis="70"><strong>70</strong><span>C+</span></button>
+                    </div>
+                    <p class="rubric-desc" id="desc-nilai-tulis">Pilih kerapian tulisan sesuai standar Wafa Menulis.</p>
+                </div>
+
+                <!-- Jilid/Juz & Halaman -->
+                <div class="grade-section">
+                    <div class="grid-jilid-hal">
+                        <div class="form-group-dark">
+                            <label for="modal-jilid">Jilid / Juz</label>
+                            <select id="modal-jilid"></select>
+                        </div>
+                        <div class="form-group-dark">
+                            <label for="modal-hal">Halaman</label>
+                            <div class="stepper-input">
+                                <button type="button" id="btn-hal-minus">−</button>
+                                <input type="text" id="modal-hal" placeholder="12" inputmode="numeric">
+                                <button type="button" id="btn-hal-plus">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RPP Reference Switch -->
+                <label class="rpp-ref-toggle-card">
+                    <input type="checkbox" id="modal-is-rpp-ref">
+                    <div class="rpp-ref-text">
+                        <strong>⭐ Jadikan Acuan RPP Pertemuan Ini</strong>
+                        <span>Buku, kelas, dan halaman ananda ini akan otomatis mengisi format RPP Wafa A4.</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="sheet-footer">
+                <button type="button" class="btn-dark-lg" id="btn-save-student-close">Simpan</button>
+                <button type="button" class="btn-gold-lg" id="btn-save-student-next">Simpan &amp; Lanjut →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL PENGATURAN: GOOGLE SHEET, TTD DEFAULT & BACKUP
+    ======================================================== -->
+    <div class="modal-backdrop hidden no-print" id="settings-modal-backdrop">
+        <div class="center-modal">
+            <div class="sheet-header">
+                <h3>Pengaturan Portal &amp; Google Sheet</h3>
+                <button type="button" class="icon-btn-dark" id="btn-close-settings">✕</button>
+            </div>
+
+            <div class="sheet-body">
+                <div class="settings-block">
+                    <h4>1. Koneksi Google Spreadsheet Sekolah</h4>
+                    <div class="form-group-dark">
+                        <label for="setting-gas-url">URL Web App Google Apps Script</label>
+                        <input type="url" id="setting-gas-url" placeholder="https://script.google.com/macros/s/.../exec">
+                        <small class="hint-dark">Tempelkan URL hasil Deploy Web App dari file <code>Code.gs</code> di Google Sheet sekolah. Kosongkan untuk memakai Mode Demo.</small>
+                    </div>
+                    <div class="settings-btn-row">
+                        <button type="button" class="btn-gold-sm" id="btn-test-gas">Simpan &amp; Uji Koneksi</button>
+                        <button type="button" class="btn-dark-sm" id="btn-reset-demo">Pakai Mode Demo</button>
+                    </div>
+                </div>
+
+                <div class="settings-block">
+                    <h4>2. Format Nilai ke Google Sheet</h4>
+                    <div class="form-group-dark">
+                        <label for="setting-score-format">Format yang Ditulis ke Kolom Nilai</label>
+                        <select id="setting-score-format">
+                            <option value="number">Angka (95, 90, 85, 80, 75, 70, 65)</option>
+                            <option value="letter">Huruf Konversi (A+, A, B+, B, C+, C, D)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-block">
+                    <h4>3. Identitas Bawaan RPP A4 &amp; TTD Digital</h4>
+                    <div class="grid-2-dark">
+                        <div class="form-group-dark">
+                            <label for="setting-tempat">Tempat</label>
+                            <input type="text" id="setting-tempat" placeholder="Sungai Sandung">
+                        </div>
+                        <div class="form-group-dark">
+                            <label for="setting-semester">Semester</label>
+                            <input type="text" id="setting-semester" placeholder="1">
+                        </div>
+                        <div class="form-group-dark">
+                            <label for="setting-kepsek-jabatan">Jabatan Kepsek</label>
+                            <input type="text" id="setting-kepsek-jabatan">
+                        </div>
+                        <div class="form-group-dark">
+                            <label for="setting-kepsek-nama">Nama Kepsek</label>
+                            <input type="text" id="setting-kepsek-nama">
+                        </div>
+                    </div>
+                    <div class="grid-2-dark" style="margin-top: 8px;">
+                        <div class="form-group-dark">
+                            <label>TTD Default Guru (PNG/JPG)</label>
+                            <input type="file" id="setting-ttd-guru" accept="image/*" class="file-dark">
+                        </div>
+                        <div class="form-group-dark">
+                            <label>TTD Default Kepsek (Opsional)</label>
+                            <input type="file" id="setting-ttd-kepsek" accept="image/*" class="file-dark">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-block">
+                    <h4>4. Cadangan &amp; Impor Data RPP</h4>
+                    <div class="settings-btn-row">
+                        <button type="button" class="btn-dark-sm" id="btn-export-backup">⬇️ Ekspor Cadangan (.json)</button>
+                        <label class="btn-dark-sm file-btn-label">
+                            ⬆️ Impor Cadangan (.json)
+                            <input type="file" id="input-import-backup" accept=".json" hidden>
+                        </label>
+                    </div>
+                    <small class="hint-dark" style="margin-top: 6px; display: block;">Sistem juga otomatis membaca arsip proyek RPP versi sebelumnya dari browser Anda.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         TEMPLATE KERTAS RPP A4 (TIMES NEW ROMAN 12PT)
+    ======================================================== -->
+    <template id="paper-template">
+        <div class="paper a4">
+            <div class="rpp-header">
+                <h2 class="sync-output editable out-judul-rpp" contenteditable="true"></h2>
+            </div>
+
+            <div class="rpp-meta-container">
+                <div class="logo-box">
+                    <img class="logo-preview" src="" alt="Logo Wafa">
+                </div>
+
+                <table class="meta-table meta-left">
+                    <tr>
+                        <td class="meta-label">Buku</td>
+                        <td class="meta-colon">:</td>
+                        <td class="meta-value font-bold sync-output editable out-buku" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="meta-label">Aspek</td>
+                        <td class="meta-colon">:</td>
+                        <td class="meta-value font-bold sync-output editable out-aspek" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="meta-label">Materi</td>
+                        <td class="meta-colon">:</td>
+                        <td class="meta-value font-bold sync-output editable out-materi" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="meta-label">Indikator</td>
+                        <td class="meta-colon">:</td>
+                        <td class="meta-value font-bold sync-output editable out-indikator" contenteditable="true"></td>
+                    </tr>
+                </table>
+
+                <table class="meta-table meta-right">
+                    <tr>
+                        <td class="meta-label">Pertemuan</td>
+                        <td class="meta-colon">:</td>
+                        <td class="meta-value font-bold sync-output editable out-pertemuan" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="meta-label">Kelas</td>
+                        <td class="meta-colon">:</td>
+                        <td class="meta-value font-bold sync-output editable out-kelas" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="meta-label">Semester</td>
+                        <td class="meta-colon">:</td>
+                        <td class="meta-value font-bold sync-output editable out-semester" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="meta-label">Waktu</td>
+                        <td class="meta-colon">:</td>
+                        <td class="meta-value font-bold sync-output editable out-waktu-total" contenteditable="true"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <table class="main-table">
+                <thead>
+                    <tr>
+                        <th class="col-5p">5<br>P</th>
+                        <th class="col-kegiatan">KEGIATAN</th>
+                        <th class="col-sarana">SARANA</th>
+                        <th class="col-waktu">WAKTU</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="col-5p center-text font-bold">P1</td>
+                        <td class="col-kegiatan sync-output editable out-p1-keg" contenteditable="true"></td>
+                        <td class="col-sarana sync-output editable out-p1-sarana" contenteditable="true"></td>
+                        <td class="col-waktu center-text sync-output editable out-p1-waktu" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="col-5p center-text font-bold">P2</td>
+                        <td class="col-kegiatan sync-output editable out-p2-keg" contenteditable="true"></td>
+                        <td class="col-sarana sync-output editable out-p2-sarana" contenteditable="true"></td>
+                        <td class="col-waktu center-text sync-output editable out-p2-waktu" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="col-5p center-text font-bold">P3</td>
+                        <td class="col-kegiatan sync-output editable out-p3-keg" contenteditable="true"></td>
+                        <td class="col-sarana sync-output editable out-p3-sarana" contenteditable="true"></td>
+                        <td class="col-waktu center-text sync-output editable out-p3-waktu" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="col-5p center-text font-bold">P4</td>
+                        <td class="col-kegiatan sync-output editable out-p4-keg" contenteditable="true"></td>
+                        <td class="col-sarana sync-output editable out-p4-sarana" contenteditable="true"></td>
+                        <td class="col-waktu center-text sync-output editable out-p4-waktu" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="col-5p center-text font-bold">P5</td>
+                        <td class="col-kegiatan sync-output editable out-p5-keg" contenteditable="true"></td>
+                        <td class="col-sarana sync-output editable out-p5-sarana" contenteditable="true"></td>
+                        <td class="col-waktu center-text sync-output editable out-p5-waktu" contenteditable="true"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="rpp-footer">
+                <div class="signature-area">
+                    <div class="sign-box left">
+                        <div class="sign-title sync-output editable out-jabatan-1" contenteditable="true"></div>
+                        <div class="sign-ttd-slot">
+                            <img class="ttd-img out-ttd-1 hidden" src="" alt="TTD Kepsek">
+                        </div>
+                        <div class="sign-name sync-output editable out-nama-1" contenteditable="true"></div>
+                    </div>
+                    <div class="sign-box right">
+                        <div class="footer-date sync-output editable out-tanggal" contenteditable="true"></div>
+                        <div class="sign-title sync-output editable out-jabatan-2" contenteditable="true"></div>
+                        <div class="sign-ttd-slot">
+                            <img class="ttd-img out-ttd-2 hidden" src="" alt="TTD Guru">
+                        </div>
+                        <div class="sign-name sync-output editable out-nama-2" contenteditable="true"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Toast Notification -->
+    <div class="toast-container no-print" id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
