@@ -2,9 +2,10 @@
     /* SDIT Ihsanul Amal Emerald & Gold Palette */
     --bg-deep: #031710;
     --bg-gradient: radial-gradient(circle at 50% 0%, #0b3a29 0%, #041d15 55%, #02120c 100%);
-    --surface-card: rgba(9, 41, 30, 0.85);
+    --surface-card: #08291e;
+    --surface-card-hover: #0d3728;
     --surface-elevated: #0b3325;
-    --surface-input: #052118;
+    --surface-input: #041c14;
 
     --gold: #e5c158;
     --gold-bright: #f5d77f;
@@ -74,7 +75,7 @@ html, body {
     z-index: 40;
     height: 58px;
     padding: 0 16px;
-    background: rgba(3, 23, 16, 0.85);
+    background: rgba(3, 23, 16, 0.88);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--gold-dim);
@@ -121,7 +122,7 @@ html, body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 .icon-btn:hover {
     background: rgba(229, 193, 88, 0.14);
@@ -161,7 +162,7 @@ html, body {
 ======================================================== */
 .view-screen {
     display: none;
-    padding-bottom: 105px; /* Ruang untuk floating dock */
+    padding-bottom: 108px;
 }
 .view-screen.active {
     display: block;
@@ -174,7 +175,7 @@ html, body {
 /* Hero Section (View 1) */
 .hero-section {
     text-align: center;
-    padding: 36px 20px 24px;
+    padding: 32px 20px 22px;
 }
 .hero-badge {
     display: inline-block;
@@ -186,7 +187,7 @@ html, body {
     border: 1px solid var(--gold-dim);
     padding: 4px 12px;
     border-radius: 99px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 .hero-title {
     font-family: 'Playfair Display', Georgia, serif;
@@ -196,7 +197,7 @@ html, body {
     margin-bottom: 6px;
 }
 .hero-subtitle {
-    font-size: 12px;
+    font-size: 11.5px;
     letter-spacing: 2.4px;
     color: var(--text-secondary);
     font-weight: 500;
@@ -205,7 +206,7 @@ html, body {
     width: 110px;
     height: 2px;
     background: linear-gradient(90deg, transparent, var(--gold), transparent);
-    margin: 16px auto 0;
+    margin: 14px auto 0;
 }
 
 .container-narrow {
@@ -222,7 +223,11 @@ html, body {
 /* Search Box */
 .search-box-wrap {
     position: relative;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+}
+.search-box-wrap.search-inline {
+    margin-bottom: 0;
+    flex: 1;
 }
 .search-icon {
     position: absolute;
@@ -234,15 +239,15 @@ html, body {
 }
 .search-box-wrap input {
     width: 100%;
-    padding: 13px 16px 13px 44px;
+    padding: 12px 16px 12px 44px;
     border-radius: 99px;
     border: 1px solid var(--gold-dim);
-    background: rgba(5, 33, 24, 0.85);
+    background: var(--surface-input);
     color: var(--text-primary);
     font-family: inherit;
     font-size: 14px;
     outline: none;
-    transition: all 0.2s;
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 .search-box-wrap input::placeholder {
     color: var(--text-muted);
@@ -252,13 +257,53 @@ html, body {
     box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.14);
 }
 
+/* Filter Toolbar (Search + Ungraded/Graded Chips) */
+.filter-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+@media (min-width: 720px) {
+    .filter-toolbar {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+.status-filter-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+}
+.filter-chip {
+    padding: 8px 13px;
+    border-radius: 99px;
+    border: 1px solid var(--gold-dim);
+    background: rgba(5, 33, 24, 0.75);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+}
+.filter-chip.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #031710;
+    font-weight: 700;
+}
+
 /* Teacher Group Card */
 .teacher-group-card {
     background: var(--surface-card);
     border: 1px solid var(--gold-dim);
     border-radius: var(--radius-xl);
     padding: 18px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 .group-card-header {
     display: flex;
@@ -286,7 +331,7 @@ html, body {
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.15s, border-color 0.15s;
 }
 .btn-ghost-gold:hover {
     background: rgba(229, 193, 88, 0.2);
@@ -311,17 +356,17 @@ html, body {
     padding: 14px 16px;
     border-radius: var(--radius-md);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(2, 20, 14, 0.85);
+    background: rgba(2, 20, 14, 0.9);
     color: var(--text-primary);
     text-align: left;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
     width: 100%;
     font-family: inherit;
 }
 .teacher-pill-btn:hover {
     border-color: var(--gold);
-    background: rgba(16, 61, 45, 0.7);
+    background: var(--surface-card-hover);
     transform: translateY(-1px);
 }
 .teacher-pill-name {
@@ -337,7 +382,7 @@ html, body {
 
 .quick-rpp-banner {
     margin-top: 16px;
-    background: rgba(11, 51, 37, 0.75);
+    background: var(--surface-elevated);
     border: 1px solid var(--gold-dim);
     border-radius: var(--radius-lg);
     padding: 14px 18px;
@@ -345,11 +390,11 @@ html, body {
     align-items: center;
     gap: 14px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: border-color 0.15s, background-color 0.15s;
 }
 .quick-rpp-banner:hover {
     border-color: var(--gold);
-    background: rgba(14, 65, 47, 0.85);
+    background: var(--surface-card-hover);
 }
 .banner-icon {
     font-size: 24px;
@@ -369,27 +414,41 @@ html, body {
     color: var(--text-secondary);
 }
 
+/* Skeleton Loader (Ringan untuk Mobile) */
+.skeleton-card {
+    height: 68px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(90deg, rgba(11, 51, 37, 0.6) 25%, rgba(229, 193, 88, 0.1) 50%, rgba(11, 51, 37, 0.6) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite linear;
+    border: 1px solid rgba(229, 193, 88, 0.1);
+}
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
 /* ========================================================
    VIEW 2: WORKSPACE PENILAIAN
 ======================================================== */
 .workspace-header {
     text-align: center;
-    padding: 22px 16px 16px;
+    padding: 20px 16px 14px;
 }
 .mode-pill {
     display: inline-block;
     background: var(--gold);
     color: #041d15;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 4px 14px;
+    padding: 4px 12px;
     border-radius: 99px;
     letter-spacing: 0.5px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 .workspace-title {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(24px, 5vw, 34px);
+    font-size: clamp(22px, 5vw, 32px);
     color: var(--gold);
     font-weight: 700;
     margin-bottom: 4px;
@@ -405,9 +464,9 @@ html, body {
     background: var(--surface-card);
     border: 1px solid var(--gold-dim);
     border-radius: var(--radius-lg);
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 .session-grid {
     display: grid;
@@ -416,22 +475,47 @@ html, body {
 }
 @media (min-width: 720px) {
     .session-grid {
-        grid-template-columns: 1.4fr 0.8fr 1.2fr;
+        grid-template-columns: 1.5fr 0.8fr 1.2fr;
     }
 }
 
 .session-field label {
     display: block;
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 700;
     color: var(--gold-bright);
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.4px;
 }
+
+.date-nav-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-date-nav {
+    width: 38px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gold-dim);
+    background: var(--surface-input);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s;
+}
+.btn-date-nav:hover {
+    background: rgba(229, 193, 88, 0.16);
+}
+
 .session-field select {
+    flex: 1;
     width: 100%;
-    padding: 10px 12px;
+    height: 40px;
+    padding: 0 12px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--gold-dim);
     background: var(--surface-input);
@@ -448,14 +532,15 @@ html, body {
 .stepper-input {
     display: flex;
     align-items: center;
+    height: 40px;
     background: var(--surface-input);
     border: 1px solid var(--gold-dim);
     border-radius: var(--radius-sm);
     overflow: hidden;
 }
 .stepper-input button {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 100%;
     background: rgba(255, 255, 255, 0.04);
     border: none;
     color: var(--gold);
@@ -485,22 +570,23 @@ html, body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
+    height: 40px;
     background: var(--surface-input);
     padding: 4px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--gold-dim);
 }
 .seg-btn {
-    padding: 7px 8px;
+    padding: 0 8px;
     border: none;
     border-radius: 6px;
     background: transparent;
     color: var(--text-muted);
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.15s;
 }
 .seg-btn.active {
     background: var(--gold);
@@ -508,11 +594,11 @@ html, body {
     font-weight: 700;
 }
 
-/* Block Pills (Kelas 4 / Kelas 5) */
+/* Block Pills (Kelas 4 / Kelas 5 / Kelas 6) */
 .block-pills-row {
     display: flex;
     gap: 8px;
-    flex-wrap: wrap;
+    overflow-x: auto;
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
@@ -526,7 +612,8 @@ html, body {
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    white-space: nowrap;
+    transition: all 0.15s;
 }
 .block-pill.active {
     background: rgba(229, 193, 88, 0.18);
@@ -534,18 +621,17 @@ html, body {
     color: var(--gold-bright);
 }
 
-/* Stats Strip & Dots Legend */
+/* Stats Strip & Progress Bar */
 .stats-strip {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    background: rgba(5, 33, 24, 0.7);
+    gap: 8px;
+    background: rgba(5, 33, 24, 0.85);
     border: 1px solid rgba(229, 193, 88, 0.16);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     padding: 10px 14px;
-    margin-bottom: 10px;
     font-size: 12.5px;
 }
 .stat-label {
@@ -556,6 +642,19 @@ html, body {
     color: var(--gold-bright);
 }
 
+.progress-track {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--emerald-accent), var(--gold));
+    transition: width 0.25s ease;
+}
+
 .dots-legend {
     display: flex;
     flex-wrap: wrap;
@@ -563,7 +662,7 @@ html, body {
     justify-content: center;
     font-size: 11.5px;
     color: var(--text-muted);
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 .dots-legend span {
     display: inline-flex;
@@ -581,9 +680,8 @@ html, body {
 .dot.filled-tulis, .dot-tulis { background: var(--emerald-accent); }
 .dot.filled-baca, .dot-baca { background: var(--blue-accent); }
 .dot.filled-jilid, .dot-jilid { background: var(--gold); }
-.dots-legend .dot { opacity: 0.9; }
 
-/* Student Cards Grid (Matches Jurnal Mutaba'ah Cards) */
+/* Student Cards Grid (Optimized for 60fps Mobile Scroll) */
 .student-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -599,29 +697,32 @@ html, body {
     background: var(--surface-card);
     border: 1px solid rgba(229, 193, 88, 0.16);
     border-radius: var(--radius-lg);
-    padding: 13px 15px;
+    padding: 12px 14px;
     display: flex;
     align-items: center;
     gap: 12px;
     cursor: pointer;
-    transition: all 0.2s ease;
-    position: relative;
+    contain: layout style;
+    transition: border-color 0.15s, background-color 0.15s;
 }
 .student-card:hover {
     border-color: var(--gold);
-    background: rgba(13, 55, 40, 0.92);
-    transform: translateY(-1px);
+    background: var(--surface-card-hover);
+}
+.student-card.has-graded {
+    border-left: 3px solid var(--emerald-accent);
 }
 .student-card.is-rpp-ref {
     border-color: var(--gold);
-    box-shadow: 0 0 0 1px rgba(229, 193, 88, 0.4), 0 8px 20px rgba(0, 0, 0, 0.3);
+    border-left: 3px solid var(--gold);
+    box-shadow: 0 0 0 1px rgba(229, 193, 88, 0.35);
 }
 
 .avatar-gold {
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #d4a636 0%, #a57d1e 100%);
+    background: linear-gradient(135deg, #e5c158 0%, #a57d1e 100%);
     color: #031710;
     font-weight: 800;
     font-size: 14px;
@@ -663,14 +764,15 @@ html, body {
 .student-meta-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     margin-top: 6px;
+    flex-wrap: wrap;
 }
 .student-dots {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
+    flex-shrink: 0;
 }
 .student-summary-text {
     font-size: 11.5px;
@@ -678,31 +780,71 @@ html, body {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-.student-summary-text.has-data {
-    color: #a7f3d0;
+    flex: 1;
 }
 
-.rpp-star-badge {
+.score-pills-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: 1;
+}
+.score-pill {
     font-size: 10.5px;
     font-weight: 700;
-    color: #031710;
-    background: var(--gold);
-    padding: 2px 7px;
-    border-radius: 99px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-secondary);
+}
+.score-pill.baca {
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+}
+.score-pill.tulis {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+}
+.score-pill.jilid {
+    background: rgba(229, 193, 88, 0.15);
+    color: var(--gold-bright);
+}
+
+.btn-quick-star {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
     flex-shrink: 0;
+    transition: all 0.15s;
+}
+.btn-quick-star:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+.btn-quick-star.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #031710;
 }
 
 /* ========================================================
-   FLOATING BOTTOM DOCK (MATCHING JURNAL MUTABA'AH)
+   FLOATING BOTTOM DOCK
 ======================================================== */
 .floating-dock {
     position: fixed;
-    bottom: 16px;
+    bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 45;
-    background: rgba(5, 31, 22, 0.92);
+    background: rgba(5, 31, 22, 0.94);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--gold-border);
@@ -712,7 +854,7 @@ html, body {
     align-items: center;
     gap: 6px;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-    max-width: calc(100vw - 24px);
+    max-width: calc(100vw - 20px);
 }
 
 .dock-btn {
@@ -729,7 +871,7 @@ html, body {
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.15s, color 0.15s;
     white-space: nowrap;
 }
 .dock-btn:hover {
@@ -748,7 +890,6 @@ html, body {
 }
 .dock-btn.dock-primary-action:hover {
     filter: brightness(1.06);
-    transform: translateY(-1px);
 }
 .dock-badge {
     font-style: normal;
@@ -767,8 +908,7 @@ html, body {
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(1, 12, 8, 0.78);
-    backdrop-filter: blur(5px);
+    background: rgba(1, 12, 8, 0.8);
     z-index: 60;
     display: flex;
     align-items: flex-end;
@@ -838,8 +978,8 @@ html, body {
 }
 
 .icon-btn-dark {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: rgba(255, 255, 255, 0.05);
@@ -862,7 +1002,7 @@ html, body {
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
 }
 
 .prev-progress-pill {
@@ -870,7 +1010,7 @@ html, body {
     border: 1px solid var(--gold-dim);
     border-radius: var(--radius-sm);
     padding: 8px 12px;
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--gold-bright);
     display: flex;
     justify-content: space-between;
@@ -882,8 +1022,8 @@ html, body {
     color: #031710;
     border: none;
     border-radius: 6px;
-    padding: 4px 9px;
-    font-size: 11px;
+    padding: 6px 10px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
@@ -896,7 +1036,7 @@ html, body {
     margin-bottom: 8px;
 }
 .grade-section-header label {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text-secondary);
     text-transform: uppercase;
@@ -908,7 +1048,7 @@ html, body {
     color: var(--gold);
 }
 
-/* Rubric Quick-Tap Chips */
+/* Rubric Quick-Tap Chips (Larger Touch Targets) */
 .rubric-chips {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -925,16 +1065,18 @@ html, body {
 
 .rubric-chip {
     background: #041c14;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: var(--radius-sm);
-    padding: 8px 6px;
+    padding: 9px 6px;
+    min-height: 50px;
     color: var(--text-primary);
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 2px;
-    transition: all 0.15s;
+    transition: all 0.12s;
     font-family: inherit;
 }
 .rubric-chip strong {
@@ -946,14 +1088,14 @@ html, body {
     color: var(--text-muted);
 }
 .rubric-chip.pass.selected {
-    background: rgba(16, 185, 129, 0.22);
+    background: rgba(16, 185, 129, 0.24);
     border-color: var(--emerald-accent);
     color: #6ee7b7;
 }
 .rubric-chip.pass.selected span { color: #a7f3d0; }
 
 .rubric-chip.repeat.selected {
-    background: rgba(245, 158, 11, 0.22);
+    background: rgba(245, 158, 11, 0.24);
     border-color: var(--amber-accent);
     color: #fcd34d;
 }
@@ -1037,7 +1179,7 @@ html, body {
 }
 
 /* ========================================================
-   DARK FORM CONTROLS (SHARED IN MODALS & RPP EDITOR)
+   DARK FORM CONTROLS
 ======================================================== */
 .form-group-dark {
     margin-bottom: 10px;
@@ -1090,7 +1232,7 @@ textarea.auto-resize {
 }
 
 .settings-block {
-    background: rgba(2, 20, 14, 0.65);
+    background: rgba(2, 20, 14, 0.7);
     border: 1px solid rgba(229, 193, 88, 0.16);
     border-radius: var(--radius-md);
     padding: 14px;
@@ -1105,12 +1247,6 @@ textarea.auto-resize {
     font-size: 11px;
     color: var(--text-muted);
     line-height: 1.4;
-}
-.hint-dark code {
-    color: var(--gold-bright);
-    background: rgba(255, 255, 255, 0.08);
-    padding: 1px 5px;
-    border-radius: 4px;
 }
 .settings-btn-row {
     display: flex;
@@ -1127,7 +1263,7 @@ textarea.auto-resize {
     font-weight: 600;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: all 0.2s;
+    transition: all 0.15s;
 }
 .btn-gold-sm, .btn-gold-full {
     background: var(--gold);
@@ -1162,7 +1298,7 @@ textarea.auto-resize {
 }
 
 /* ========================================================
-   VIEW 3: WORKSPACE EDITOR & PREVIEW RPP (A4)
+   VIEW 3: WORKSPACE EDITOR & PREVIEW RPP (FORMAT WORD A4)
 ======================================================== */
 .rpp-workspace {
     display: flex;
@@ -1190,9 +1326,9 @@ textarea.auto-resize {
         left: 0;
         bottom: 0;
         width: 100%;
-        max-width: 420px;
+        max-width: 440px;
         transform: translateX(-100%);
-        transition: transform 0.25s ease;
+        transition: transform 0.22s ease;
     }
     .rpp-editor-panel.open-mobile {
         transform: translateX(0);
@@ -1202,6 +1338,9 @@ textarea.auto-resize {
 @media (min-width: 960px) {
     .rpp-editor-panel.collapsed-desktop {
         display: none;
+    }
+    .mobile-only-export {
+        display: none !important;
     }
 }
 
@@ -1213,7 +1352,7 @@ textarea.auto-resize {
     align-items: center;
 }
 .rpp-panel-header h2 {
-    font-size: 15px;
+    font-size: 14.5px;
     color: var(--gold);
 }
 .rpp-panel-header p {
@@ -1319,8 +1458,8 @@ textarea.auto-resize {
     font-size: 11px;
     padding: 2px 5px;
     border-radius: 4px;
-    opacity: 0.55;
-    transition: all 0.2s;
+    opacity: 0.65;
+    transition: opacity 0.15s, background-color 0.15s;
 }
 .btn-apply-all:hover {
     opacity: 1;
@@ -1328,34 +1467,50 @@ textarea.auto-resize {
 }
 
 .rpp-panel-footer {
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-top: 1px solid var(--gold-dim);
     background: #031911;
     display: grid;
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
 }
 .btn-print-outline {
-    padding: 10px;
+    padding: 10px 8px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--gold);
     background: transparent;
     color: var(--gold-bright);
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
 }
 .btn-print-gold {
-    padding: 10px;
+    padding: 10px 8px;
     border-radius: var(--radius-sm);
     border: none;
     background: var(--gold);
     color: #031710;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+}
+.btn-print-subtle {
+    grid-column: span 2;
+    padding: 7px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-print-subtle:hover {
+    border-color: var(--gold-dim);
+    color: var(--gold-bright);
 }
 
 /* RPP Preview Stage */
@@ -1368,18 +1523,23 @@ textarea.auto-resize {
 }
 
 .rpp-stage-toolbar {
-    padding: 10px 16px;
-    background: rgba(3, 23, 16, 0.85);
+    padding: 10px 14px;
+    background: rgba(3, 23, 16, 0.88);
     border-bottom: 1px solid var(--gold-dim);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+}
+.stage-left-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 .stage-print-quick {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     font-size: 12px;
     font-weight: 600;
     color: var(--gold-bright);
@@ -1388,18 +1548,18 @@ textarea.auto-resize {
 .preview-container {
     flex: 1;
     overflow: auto;
-    padding: 24px 16px 110px;
+    padding: 20px 14px 110px;
 }
 
 /* ========================================================
-   KERTAS RPP A4 (TIMES NEW ROMAN 12PT)
+   KERTAS RPP A4 (SELARAS 100% DENGAN CONTOH WORD .DOCX)
 ======================================================== */
 .paper.a4 {
     width: var(--paper-a4-w);
     min-height: var(--paper-a4-h);
     background: #ffffff;
     color: #000000;
-    padding: 15mm 18mm;
+    padding: 25.4mm; /* 1 inci = 1440 twips persis seperti file Word */
     margin: 0 auto 28px auto;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     border-radius: 2px;
@@ -1411,7 +1571,6 @@ textarea.auto-resize {
     box-shadow: 0 0 0 3px var(--gold), 0 24px 54px rgba(0, 0, 0, 0.55);
 }
 
-/* Kunci 100% seluruh elemen dalam kertas RPP menjadi Times New Roman 12pt */
 .paper.a4,
 .paper.a4 h2,
 .paper.a4 table,
@@ -1422,7 +1581,7 @@ textarea.auto-resize {
 .paper.a4 p {
     font-family: "Times New Roman", Times, serif;
     font-size: 12pt;
-    line-height: 1.35;
+    line-height: 1.3;
 }
 
 .font-bold { font-weight: bold; }
@@ -1432,7 +1591,7 @@ textarea.auto-resize {
     font-size: 12pt;
     font-weight: bold;
     text-align: center;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .rpp-meta-container {
@@ -1442,24 +1601,24 @@ textarea.auto-resize {
 }
 
 .logo-box {
-    width: 72px;
+    width: 78px;
     display: flex;
     align-items: flex-start;
-    justify-content: flex-end;
-    margin-right: 12px;
+    justify-content: flex-start;
+    margin-right: 10px;
     padding-top: 2px;
 }
 .logo-box img {
-    max-width: 100%;
-    max-height: 36px;
+    max-width: 72px;
+    max-height: 42px;
     object-fit: contain;
 }
 
 .meta-table {
     border-collapse: collapse;
 }
-.meta-left { flex: 2.1; }
-.meta-right { flex: 1; }
+.meta-left { flex: 2.0; }
+.meta-right { flex: 1.05; }
 .meta-table td {
     padding: 2px 4px;
     vertical-align: top;
@@ -1470,21 +1629,22 @@ textarea.auto-resize {
 .main-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 .main-table th, .main-table td {
     border: 1px solid #000000;
-    padding: 8px 10px;
+    padding: 7px 9px;
     vertical-align: top;
 }
 .main-table th {
     text-align: center;
     font-weight: bold;
-    padding: 10px 8px;
+    padding: 8px 6px;
+    vertical-align: middle;
 }
 
 .col-5p { width: 42px; }
-.col-sarana { width: 110px; }
+.col-sarana { width: 112px; }
 .col-waktu { width: 64px; }
 
 .col-kegiatan, .col-sarana, .sign-title {
@@ -1492,7 +1652,7 @@ textarea.auto-resize {
     word-break: break-word;
 }
 
-/* Signature Footer & Digital TTD */
+/* Signature Footer Matching Word Template */
 .rpp-footer {
     width: 100%;
     display: block;
@@ -1504,30 +1664,30 @@ textarea.auto-resize {
     width: 100%;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: flex-start;
     padding: 0;
 }
 .sign-box {
     text-align: center;
     width: 245px;
 }
-.footer-date {
-    margin-bottom: 14px;
+.footer-date, .footer-date-spacer {
+    margin-bottom: 12px;
 }
 .sign-title {
-    min-height: 40px;
+    min-height: 36px;
     margin-bottom: 4px;
 }
 .sign-ttd-slot {
-    height: 54px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 4px;
 }
 .ttd-img {
-    max-height: 52px;
-    max-width: 155px;
+    max-height: 46px;
+    max-width: 150px;
     object-fit: contain;
 }
 .sign-name {
@@ -1535,14 +1695,13 @@ textarea.auto-resize {
     text-decoration: none;
 }
 
-/* Editable highlights on screen */
 .editable {
     outline: none;
     border-radius: 3px;
     min-height: 1.3em;
     cursor: text;
     border: 1px solid transparent;
-    transition: background-color 0.15s, border-color 0.15s;
+    transition: background-color 0.12s, border-color 0.12s;
 }
 .editable:hover {
     background-color: rgba(16, 185, 129, 0.1);
@@ -1558,7 +1717,7 @@ textarea.auto-resize {
 ======================================================== */
 .toast-container {
     position: fixed;
-    top: 70px;
+    top: 68px;
     right: 16px;
     z-index: 90;
     display: flex;
@@ -1569,11 +1728,11 @@ textarea.auto-resize {
     background: #062a1e;
     border: 1px solid var(--gold);
     color: var(--text-primary);
-    padding: 11px 16px;
+    padding: 10px 15px;
     border-radius: var(--radius-md);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     max-width: 320px;
 }
 .toast-item.error {
@@ -1582,11 +1741,11 @@ textarea.auto-resize {
 }
 
 /* ========================================================
-   STRICT A4 VECTOR PRINT STYLES
+   PRINT STYLES (CADANGAN PDF A4)
 ======================================================== */
 @page {
     size: A4 portrait;
-    margin: 15mm 18mm;
+    margin: 25.4mm;
 }
 
 @media print {
