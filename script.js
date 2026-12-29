@@ -126,8 +126,11 @@ document.addEventListener('DOMContentLoaded', () => {
         demoData: 'wafa_portal_demo_sheets'
     };
 
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyqNr6o_Ux_zqgvbehzKjR8gcrh6w_Bn07y8eZ9BUtBh2vUagIUsIgEGix2VXdvoVMQXg/exec';
+
     const defaultSettings = {
-        gasUrl: '',
+        gasUrl: DEFAULT_GAS_URL,
+        explicitDemoMode: false,
         scoreFormat: 'number',
         tempat: 'Sungai Sandung',
         semester: '1',
@@ -147,6 +150,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let settings = Object.assign({}, defaultSettings, safeJsonParse(localStorage.getItem(STORAGE_KEYS.settings), {}));
+    if (!settings.gasUrl && !settings.explicitDemoMode) {
+        settings.gasUrl = DEFAULT_GAS_URL;
+    }
     let rppDocs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rppDocs), null);
     let activeRppId = localStorage.getItem(STORAGE_KEYS.activeRppId) || '';
     let rppRefs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rppRefs), {});
@@ -1340,6 +1346,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function saveSettingsFields() {
             settings.gasUrl = document.getElementById('setting-gas-url').value.trim();
+            settings.explicitDemoMode = !settings.gasUrl;
             settings.scoreFormat = document.getElementById('setting-score-format').value;
             settings.tempat = document.getElementById('setting-tempat').value.trim();
             settings.semester = document.getElementById('setting-semester').value.trim();
@@ -1352,8 +1359,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btn-test-gas').addEventListener('click', async () => {
             saveSettingsFields();
             if (!settings.gasUrl) {
-                showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', true);
-                return;
+                settings.gasUrl = DEFAULT_GAS_URL;
+                settings.explicitDemoMode = false;
+                document.getElementById('setting-gas-url').value = DEFAULT_GAS_URL;
+                saveSettings();
+                updateConnectionBadge();
             }
             try {
                 const res = await fetch(`${settings.gasUrl}?action=sheets`);
@@ -1372,6 +1382,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('btn-reset-demo').addEventListener('click', () => {
             document.getElementById('setting-gas-url').value = '';
+            settings.explicitDemoMode = true;
             saveSettingsFields();
             showToast('Beralih ke Mode Demo Lokal.');
             loadTeacherList();
