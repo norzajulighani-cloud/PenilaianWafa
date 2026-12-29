@@ -769,6 +769,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    async function postRecordsToSheet(teacherName, dateHeader, records) {
+        if (!settings.gasUrl || !records || records.length === 0) {
+            return { status: 'local', updatedCount: records ? records.length : 0 };
+        }
+        const res = await fetch(settings.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                sheetName: teacherName,
+                dateHeader: dateHeader,
+                records: records
+            }),
+            redirect: 'follow'
+        });
+        return await res.json();
+    }
+
     function saveModalStudent(goNext = false) {
         if (!activeModalStudent) return;
         const { block, student } = activeModalStudent;
@@ -781,13 +798,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const jilid = document.getElementById('modal-jilid').value;
         const hal = document.getElementById('modal-hal').value.trim();
 
-        if (!student.scoresByDate) student.scoresByDate = {};
-        student.scoresByDate[activeDate] = {
+        const formattedScore = {
             tulis: formatScoreForSheet(tulisRaw, TULIS_RUBRIC),
             baca: formatScoreForSheet(bacaRaw, BACA_RUBRIC),
             jilid: jilid,
             hal: hal
         };
+
+        if (!student.scoresByDate) student.scoresByDate = {};
+        student.scoresByDate[activeDate] = formattedScore;
 
         if (jilid) student.latestJilid = jilid;
         if (hal) student.latestHal = hal;
@@ -804,6 +823,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!settings.gasUrl) {
             demoSheetCache[activeTeacher] = currentSheetData;
             localStorage.setItem(STORAGE_KEYS.demoData, JSON.stringify(demoSheetCache));
+        } else if (formattedScore.tulis || formattedScore.baca || formattedScore.jilid || formattedScore.hal) {
+            // Auto-simpan langsung ke Google Sheet di latar belakang setiap selesai menilai 1 ananda
+            const teacherSnapshot = activeTeacher;
+            const dateSnapshot = activeDate;
+            const singleRecord = [{
+                rowIndex: student.rowIndex,
+                nipd: student.nipd,
+                ...formattedScore
+            }];
+            postRecordsToSheet(teacherSnapshot, dateSnapshot, singleRecord)
+                .then(json => {
+                    if (json.status === 'ok') {
+                        showToast(`${student.nama} tersimpan ke Sheet (${dateSnapshot}).`);
+                    } else {
+                        showToast(json.message || 'Gagal auto-simpan ke Sheet', true);
+                    }
+                })
+                .catch(err => showToast('Gagal kirim ke Sheet: ' + err.message, true));
         }
 
         renderStudentGrid();
@@ -854,23 +891,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1) Kirim ke Google Sheet jika URL terhubung
         if (settings.gasUrl) {
             try {
-                showToast('Mengirim nilai ke Google Sheet...');
-                const res = await fetch(settings.gasUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        sheetName: activeTeacher,
-                        dateHeader: activeDate,
-                        records: records
-                    }),
-                    redirect: 'follow'
-                });
-                const json = await res.json();
+                showToast(`Mengirim ${records.length} nilai ke "${activeDate}"...`);
+                const json = await postRecordsToSheet(activeTeacher, activeDate, records);
                 if (json.status !== 'ok') {
                     showToast(json.message || 'Gagal menyimpan ke Google Sheet', true);
                     return;
                 }
-                showToast(`${json.updatedCount} data nilai masuk ke Google Sheet!`);
+                showToast(`${json.updatedCount} nilai masuk ke kolom "${activeDate}"!`);
             } catch (err) {
                 showToast('Gagal menghubungi Google Sheet: ' + err.message, true);
                 return;
