@@ -138,16 +138,44 @@ document.addEventListener('DOMContentLoaded', () => {
         logo: DEFAULT_LOGO
     };
 
-    let settings = Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || '{}'));
-    let rppDocs = JSON.parse(localStorage.getItem(STORAGE_KEYS.rppDocs) || 'null');
+    function safeJsonParse(raw, fallback) {
+        try {
+            return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    let settings = Object.assign({}, defaultSettings, safeJsonParse(localStorage.getItem(STORAGE_KEYS.settings), {}));
+    let rppDocs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rppDocs), null);
     let activeRppId = localStorage.getItem(STORAGE_KEYS.activeRppId) || '';
-    let rppRefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.rppRefs) || '{}');
-    let demoSheetCache = JSON.parse(localStorage.getItem(STORAGE_KEYS.demoData) || '{}');
+    let rppRefs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rppRefs), {});
+    let demoSheetCache = safeJsonParse(localStorage.getItem(STORAGE_KEYS.demoData), {});
+
+    // Runtime state (harus dideklarasikan sebelum fungsi helper/init memakainya)
+    let teachers = [];
+    let activeTeacher = null;
+    let currentSheetData = null;
+    let activeDate = '';
+    let activeBlockId = 'ALL';
+    let activeMethod = 'BSK';
+    let activeModalStudent = null;
+    let currentZoom = 1;
+
+    const syncKeys = [
+        'judul-rpp', 'buku', 'pertemuan', 'aspek', 'kelas', 'materi', 'semester', 'indikator', 'waktu-total',
+        'p1-keg', 'p1-sarana', 'p1-waktu',
+        'p2-keg', 'p2-sarana', 'p2-waktu',
+        'p3-keg', 'p3-sarana', 'p3-waktu',
+        'p4-keg', 'p4-sarana', 'p4-waktu',
+        'p5-keg', 'p5-sarana', 'p5-waktu',
+        'jabatan-1', 'jabatan-2', 'nama-1', 'nama-2'
+    ];
 
     // Impor otomatis RPP lama dari versi sebelumnya jika arsip baru masih kosong
     if (!rppDocs) {
         rppDocs = {};
-        const legacyProjects = JSON.parse(localStorage.getItem('rpp_projects') || 'null');
+        const legacyProjects = safeJsonParse(localStorage.getItem('rpp_projects'), null);
         if (legacyProjects) {
             Object.values(legacyProjects).forEach(proj => {
                 if (proj && proj.docs) {
@@ -172,26 +200,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     saveRppState();
-
-    // Runtime state
-    let teachers = [];
-    let activeTeacher = null;
-    let currentSheetData = null;
-    let activeDate = '';
-    let activeBlockId = 'ALL';
-    let activeMethod = 'BSK';
-    let activeModalStudent = null;
-    let currentZoom = 1;
-
-    const syncKeys = [
-        'judul-rpp', 'buku', 'pertemuan', 'aspek', 'kelas', 'materi', 'semester', 'indikator', 'waktu-total',
-        'p1-keg', 'p1-sarana', 'p1-waktu',
-        'p2-keg', 'p2-sarana', 'p2-waktu',
-        'p3-keg', 'p3-sarana', 'p3-waktu',
-        'p4-keg', 'p4-sarana', 'p4-waktu',
-        'p5-keg', 'p5-sarana', 'p5-waktu',
-        'jabatan-1', 'jabatan-2', 'nama-1', 'nama-2'
-    ];
 
     // =========================================================
     // 3. HELPERS
