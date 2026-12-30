@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'jabatan-1': settings.kepsekJabatan || 'Mengetahui,\nKepala SDIT Ihsanul Amal',
             'jabatan-2': 'Guru Wafa',
             'nama-1': settings.kepsekNama || 'Aisatu Marhamah, S.Pd.I., Gr.',
-            'nama-2': activeTeacher || 'Nor Zajuli Ghani, S.Pd.',
+            'nama-2': activeTeacher || 'Nama Guru Wafa',
             'ttd-1': settings.ttdKepsek || '',
             'ttd-2': settings.ttdGuru || ''
         };
@@ -409,6 +409,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. NAVIGASI ANTAR LAYAR
     // =========================================================
     function switchView(viewId) {
+        if (viewId === 'view-grading' && !activeTeacher) {
+            showToast('Pilih nama guru terlebih dahulu untuk menilai ananda.');
+            viewId = 'view-teachers';
+        }
+
         document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('active'));
         const target = document.getElementById(viewId);
         if (target) target.classList.add('active');
@@ -418,6 +423,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (viewId === 'view-teachers') {
             backBtn.classList.add('hidden');
+            dock.classList.add('hidden');
+        } else if (viewId === 'view-rpp' && !activeTeacher) {
+            backBtn.classList.remove('hidden');
             dock.classList.add('hidden');
         } else {
             backBtn.classList.remove('hidden');
@@ -1613,7 +1621,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // 10. EVENT LISTENERS UTAMA & INISIALISASI
     // =========================================================
     function initEvents() {
-        document.getElementById('btn-back-teachers').addEventListener('click', () => switchView('view-teachers'));
+        document.getElementById('btn-back-teachers').addEventListener('click', () => {
+            const isInRpp = document.getElementById('view-rpp').classList.contains('active');
+            if (isInRpp && activeTeacher) {
+                switchView('view-grading');
+            } else {
+                switchView('view-teachers');
+            }
+        });
         document.getElementById('btn-refresh-sheets').addEventListener('click', loadTeacherList);
         document.getElementById('search-teacher').addEventListener('input', () => renderTeacherGrid(teachers));
         document.getElementById('btn-direct-rpp').addEventListener('click', () => switchView('view-rpp'));
