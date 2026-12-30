@@ -247,9 +247,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getInitials(name) {
         if (!name) return 'AN';
-        const parts = name.trim().split(/\s+/);
-        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-        return (parts[0][0] + parts[1][0]).toUpperCase();
+        const cleaned = name.replace(/^[^A-Za-z0-9]+/, '').trim();
+        const parts = (cleaned || name.trim()).split(/\s+/);
+        if (parts.length === 1) return Array.from(parts[0]).slice(0, 2).join('').toUpperCase();
+        return (Array.from(parts[0])[0] + Array.from(parts[1])[0]).toUpperCase();
+    }
+
+    function isSystemUtilitySheet(name) {
+        const s = (name || '').trim();
+        if (!s) return true;
+        // Abaikan tab utilitas sekolah (berawalan emoji/simbol atau nama tab rekap/master)
+        if (/^[^A-Za-z]/.test(s)) return true;
+        return /^(data siswa|target|rumus|rekap|nilai per-kelas|contoh deskripsi|bank_materi|template|master)/i.test(s);
     }
 
     function formatIndonesianDate(dateStr) {
@@ -443,7 +452,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const res = await fetch(`${settings.gasUrl}?action=sheets`);
                 const json = await res.json();
                 if (json.status === 'ok' && Array.isArray(json.sheets)) {
-                    teachers = json.sheets.map(s => s.name);
+                    const allNames = json.sheets.map(s => s.name);
+                    const filteredTeachers = allNames.filter(name => !isSystemUtilitySheet(name));
+                    teachers = filteredTeachers.length > 0 ? filteredTeachers : allNames;
                     renderTeacherGrid(teachers);
                     return;
                 }

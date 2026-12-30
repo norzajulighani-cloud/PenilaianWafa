@@ -69,7 +69,7 @@ html, body {
 }
 
 /* ========================================================
-   TOP BAR
+   TOP BAR (SIMETRIS PRESISI DI MOBILE & DESKTOP)
 ======================================================== */
 .app-topbar {
     position: sticky;
@@ -81,17 +81,26 @@ html, body {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--gold-dim);
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
 }
 
 .topbar-left, .topbar-right {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
+    gap: 6px;
+    min-width: 0;
+}
+.topbar-left {
+    justify-self: start;
+}
+.topbar-center {
+    justify-self: center;
+}
+.topbar-right {
+    justify-self: end;
 }
 
 .brand-compact {
@@ -99,6 +108,7 @@ html, body {
     align-items: center;
     gap: 7px;
     white-space: nowrap;
+    min-width: 0;
 }
 .brand-dot {
     width: 8px;
@@ -115,6 +125,8 @@ html, body {
     color: var(--gold);
     letter-spacing: 0.2px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .icon-btn {
