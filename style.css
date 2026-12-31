@@ -1210,8 +1210,22 @@ html, body {
 
 .grid-jilid-hal {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 10px;
+}
+
+.materi-detected-box {
+    margin-top: 8px;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    font-size: 11.5px;
+    color: #a7f3d0;
+    line-height: 1.4;
+}
+.materi-detected-box strong {
+    color: var(--gold-bright);
 }
 
 .rpp-ref-toggle-card {

@@ -779,6 +779,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 const nextHal = (parseInt(student.latestHal, 10) || 0) + 1;
                 document.getElementById('modal-hal').value = String(nextHal);
+                updateModalMateriPreview();
             });
         } else {
             prevEl.textContent = 'Pertemuan lalu: Belum ada catatan';
@@ -798,8 +799,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('modal-hal').value = existing.hal || '';
         document.getElementById('modal-is-rpp-ref').checked = rppRefs[getRefKey(block.id)] === String(student.rowIndex);
+        updateModalMateriPreview();
 
         document.getElementById('student-modal-backdrop').classList.remove('hidden');
+    }
+
+    function updateModalMateriPreview() {
+        const box = document.getElementById('modal-materi-preview');
+        if (!box) return;
+        const jilid = document.getElementById('modal-jilid').value;
+        const hal = document.getElementById('modal-hal').value.trim();
+        const entry = (window.WafaBankMateri && jilid && hal) ? window.WafaBankMateri.lookup(jilid, hal) : null;
+
+        if (entry) {
+            box.innerHTML = `✨ <strong>Materi RPP Terdeteksi:</strong> ${entry.materi}`;
+            box.classList.remove('hidden');
+        } else {
+            box.textContent = '';
+            box.classList.add('hidden');
+        }
     }
 
     function ensureSelectOption(selectEl, val) {
@@ -1013,25 +1031,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const jilidNumMatch = String(jilid).match(/(\d+)/);
             const saranaBook = jilidNumMatch ? `Wafa BT-${jilidNumMatch[1]}` : bukuDisplay;
+            const bukuWithHal = (hal && hal !== '...') ? `${bukuDisplay} hal. ${hal}` : bukuDisplay;
+
+            const detectedMateri = (window.WafaBankMateri && hal && hal !== '...')
+                ? window.WafaBankMateri.lookup(jilid, hal)
+                : null;
+
+            const rppOverrides = {
+                method: activeMethod,
+                'judul-rpp': `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku ${bukuDisplay}`,
+                buku: bukuWithHal,
+                pertemuan: pertemuan,
+                kelas: kelasDisplay,
+                materi: detectedMateri ? detectedMateri.materi : `Halaman ${hal}`,
+                indikator: detectedMateri
+                    ? detectedMateri.indikator
+                    : `Siswa mampu mengenal, memahami, dan membaca ${bukuDisplay} halaman ${hal}.`,
+                'p3-sarana': activeMethod === 'BSK' ? `${saranaBook}\nKartu peraga` : saranaBook,
+                'p4-sarana': saranaBook,
+                tanggal_raw: parsedDate.raw,
+                tanggal: tanggalStr,
+                'nama-2': activeTeacher,
+                'ttd-1': settings.ttdKepsek || '',
+                'ttd-2': settings.ttdGuru || ''
+            };
+
+            if (detectedMateri && window.WafaBankMateri) {
+                rppOverrides['p3-keg'] = window.WafaBankMateri.buildP3Kegiatan(detectedMateri, activeMethod);
+            }
 
             rppDocs[docKey] = createDefaultRppDoc(
                 `${block.label} · Pert. ${pertemuan} (${activeDate})`,
-                {
-                    method: activeMethod,
-                    'judul-rpp': `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku ${bukuDisplay}`,
-                    buku: bukuDisplay,
-                    pertemuan: pertemuan,
-                    kelas: kelasDisplay,
-                    materi: `Halaman ${hal}`,
-                    indikator: `Siswa mampu mengenal, memahami, dan membaca ${bukuDisplay} halaman ${hal}.`,
-                    'p3-sarana': activeMethod === 'BSK' ? `${saranaBook}\nKartu peraga` : saranaBook,
-                    'p4-sarana': saranaBook,
-                    tanggal_raw: parsedDate.raw,
-                    tanggal: tanggalStr,
-                    'nama-2': activeTeacher,
-                    'ttd-1': settings.ttdKepsek || '',
-                    'ttd-2': settings.ttdGuru || ''
-                }
+                rppOverrides
             );
             generatedIds.push(docKey);
         });
@@ -1706,13 +1737,18 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
+        document.getElementById('modal-jilid').addEventListener('change', updateModalMateriPreview);
+        document.getElementById('modal-hal').addEventListener('input', updateModalMateriPreview);
+
         document.getElementById('btn-hal-minus').addEventListener('click', () => {
             const inp = document.getElementById('modal-hal');
             inp.value = String(Math.max(1, (parseInt(inp.value, 10) || 1) - 1));
+            updateModalMateriPreview();
         });
         document.getElementById('btn-hal-plus').addEventListener('click', () => {
             const inp = document.getElementById('modal-hal');
             inp.value = String((parseInt(inp.value, 10) || 0) + 1);
+            updateModalMateriPreview();
         });
 
         document.getElementById('btn-save-student-close').addEventListener('click', () => saveModalStudent(false));
