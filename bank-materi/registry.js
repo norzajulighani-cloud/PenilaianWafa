@@ -113,6 +113,48 @@
         };
     }
 
+    function buildDrillRppFields({ jilid, bukuDisplay, saranaBook }) {
+        const bookKey = normalizeBookKey(jilid);
+        const wafaNumMatch = bookKey.match(/^wafa-(\d+)$/);
+        const judulRpp = wafaNumMatch
+            ? `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku Tilawah ${wafaNumMatch[1]}`
+            : `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku ${bukuDisplay}`;
+        let indikator = 'Siswa mampu mengenal, memahami, dan membaca potongan ayat dengan benar sesuai materi yang telah diajarkan.';
+        if (bookKey === 'wafa-1') {
+            indikator = 'Siswa mampu mengenal, memahami, dan membaca huruf sambung berharokat fathah dengan benar sesuai materi yang telah diajarkan.';
+        } else if (bookKey === 'wafa-2') {
+            indikator = 'Siswa mampu mengenal, memahami, dan membaca rangkaian huruf bersambung yang telah dipelajari dengan benar.';
+        }
+
+        return {
+            'judul-rpp': judulRpp,
+            buku: bukuDisplay,
+            materi: 'Latihan',
+            indikator,
+            'waktu-total': "50'",
+            'p1-keg': "a. Guru mengucapkan salam pembuka\nb. Guru mengajak murid untuk berdo'a bersama",
+            'p1-sarana': '-',
+            'p1-waktu': "5'",
+            'p2-keg': '-',
+            'p2-sarana': '-',
+            'p2-waktu': '-',
+            'p3-keg': 'Penanaman Konsep\na. Penjelasan : -\nb. Pengulangan : -',
+            'p3-sarana': '-',
+            'p3-waktu': '-',
+            'p4-keg': [
+                'Baca Simak Privat (BSP)',
+                '- Guru memanggil murid satu per satu untuk membaca secara privat di hadapan guru.',
+                '- Murid yang tidak dipanggil mengerjakan tugas mandiri (menulis, mewarnai, atau latihan lainnya).',
+                '- Guru menilai bacaan masing-masing murid di buku Prestasi dan memberikan umpan balik langsung.'
+            ].join('\n'),
+            'p4-sarana': saranaBook || bukuDisplay,
+            'p4-waktu': "40'",
+            'p5-keg': 'Guru mengajak murid kembali mengangkat tangan dan berdoa bersama, lalu menutup pembelajaran dengan salam.',
+            'p5-sarana': '-',
+            'p5-waktu': "5'"
+        };
+    }
+
     global.WafaBankMateri = {
         normalizeBookKey,
         registerBook,
@@ -120,6 +162,7 @@
         lookup,
         buildP3Kegiatan,
         buildQuranTajwidGharibRppFields,
+        buildDrillRppFields,
         getRegisteredBooks: () => Object.keys(store)
     };
 })(window);
