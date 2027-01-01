@@ -328,12 +328,12 @@
         const ttd2Info = mediaRefs.ttd2;
 
         const leftTtdSlot = ttd1Info
-            ? makeParagraph(buildDrawingXml(ttd1Info.rId, docPrCounter.next(), ttd1Info.cx, ttd1Info.cy, 'TTD Kepsek'), { align: 'center', spaceBefore: 20, spaceAfter: 20 })
-            : makeParagraph(makeRun(''), { spaceAfter: 300 });
+            ? makeParagraph(buildDrawingXml(ttd1Info.rId, docPrCounter.next(), ttd1Info.cx, ttd1Info.cy, 'TTD Kepsek'), { align: 'center', spaceBefore: 30, spaceAfter: 30 })
+            : makeParagraph(makeRun(''), { spaceAfter: 720 });
 
         const rightTtdSlot = ttd2Info
-            ? makeParagraph(buildDrawingXml(ttd2Info.rId, docPrCounter.next(), ttd2Info.cx, ttd2Info.cy, 'TTD Guru'), { align: 'center', spaceBefore: 20, spaceAfter: 20 })
-            : makeParagraph(makeRun(''), { spaceAfter: 300 });
+            ? makeParagraph(buildDrawingXml(ttd2Info.rId, docPrCounter.next(), ttd2Info.cx, ttd2Info.cy, 'TTD Guru'), { align: 'center', spaceBefore: 30, spaceAfter: 30 })
+            : makeParagraph(makeRun(''), { spaceAfter: 720 });
 
         const row1DateXml = `<w:tr><w:trPr><w:cantSplit/></w:trPr>
             <w:tc><w:tcPr><w:tcW w:w="3700" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''), { align: 'center', spaceAfter: 20 })}</w:tc>
@@ -347,7 +347,7 @@
             <w:tc><w:tcPr><w:tcW w:w="4100" w:type="dxa"/>${borderNone}</w:tcPr>${jab2Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 0 })).join('')}</w:tc>
         </w:tr>`;
 
-        const row3TtdXml = `<w:tr><w:trPr><w:cantSplit/></w:trPr>
+        const row3TtdXml = `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="1050" w:hRule="atLeast"/></w:trPr>
             <w:tc><w:tcPr><w:tcW w:w="3700" w:type="dxa"/>${borderNone}<w:vAlign w:val="center"/></w:tcPr>${leftTtdSlot}</w:tc>
             <w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>
             <w:tc><w:tcPr><w:tcW w:w="4100" w:type="dxa"/>${borderNone}<w:vAlign w:val="center"/></w:tcPr>${rightTtdSlot}</w:tc>
@@ -416,8 +416,8 @@
         for (let i = 0; i < docList.length; i++) {
             const doc = docList[i];
             const logoRef = await registerImage(doc.logo, 1.9, 1.1);
-            const ttd1Ref = await registerImage(doc['ttd-1'], 2.8, 1.2);
-            const ttd2Ref = await registerImage(doc['ttd-2'], 2.8, 1.2);
+            const ttd1Ref = await registerImage(doc['ttd-1'], 3.4, 1.65);
+            const ttd2Ref = await registerImage(doc['ttd-2'], 3.4, 1.65);
 
             const pageXml = buildSingleRppPageXml(doc, { logo: logoRef, ttd1: ttd1Ref, ttd2: ttd2Ref }, docPrCounter);
             pageBodies.push(pageXml);
