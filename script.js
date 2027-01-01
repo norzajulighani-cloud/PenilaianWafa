@@ -162,9 +162,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function normalizeJabatanKepsek(str) {
+        if (!str) return str;
+        return String(str).replace(/Mengetahui,\s*(?!\n)([^\s\n])/g, 'Mengetahui,\n$1');
+    }
+
     let settings = Object.assign({}, defaultSettings, safeJsonParse(localStorage.getItem(STORAGE_KEYS.settings), {}));
     if (!settings.gasUrl && !settings.explicitDemoMode) {
         settings.gasUrl = DEFAULT_GAS_URL;
+    }
+    if (settings.kepsekJabatan) {
+        const fixedKepsek = normalizeJabatanKepsek(settings.kepsekJabatan);
+        if (fixedKepsek !== settings.kepsekJabatan) {
+            settings.kepsekJabatan = fixedKepsek;
+            localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+        }
     }
     let rppDocs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rppDocs), null);
     let activeRppId = localStorage.getItem(STORAGE_KEYS.activeRppId) || '';
@@ -230,6 +242,9 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.values(rppDocs).forEach(doc => {
         if (!doc.logo || doc.logo.includes('LOGO WAFA')) {
             doc.logo = DEFAULT_LOGO;
+        }
+        if (doc['jabatan-1']) {
+            doc['jabatan-1'] = normalizeJabatanKepsek(doc['jabatan-1']);
         }
     });
 
@@ -1421,7 +1436,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 el.textContent = doc[key] || '';
 
                 el.addEventListener('input', e => {
-                    const val = e.target.textContent;
+                    const val = (e.target.innerText !== undefined) ? e.target.innerText : e.target.textContent;
                     rppDocs[id][key] = val;
                     saveRppState();
                     if (id === activeRppId) {
@@ -1874,7 +1889,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('setting-score-format').value = settings.scoreFormat || 'number';
         document.getElementById('setting-tempat').value = settings.tempat || '';
         document.getElementById('setting-semester').value = settings.semester || '1';
-        document.getElementById('setting-kepsek-jabatan').value = settings.kepsekJabatan || '';
+        const kepsekJabEl = document.getElementById('setting-kepsek-jabatan');
+        kepsekJabEl.value = settings.kepsekJabatan || '';
+        resizeTextarea(kepsekJabEl);
         document.getElementById('setting-kepsek-nama').value = settings.kepsekNama || '';
         document.getElementById('settings-modal-backdrop').classList.remove('hidden');
     }

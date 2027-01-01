@@ -1989,25 +1989,28 @@ textarea.auto-resize {
     width: 100%;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: stretch;
     padding: 0;
 }
 .sign-box {
     text-align: center;
-    width: 245px;
+    width: 270px;
+    display: flex;
+    flex-direction: column;
 }
 .footer-date, .footer-date-spacer {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
 }
 .sign-title {
     min-height: 32px;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
 }
 .sign-ttd-slot {
     height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-top: auto;
     margin-bottom: 2px;
 }
 .ttd-img {

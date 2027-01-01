@@ -321,7 +321,7 @@
             ${makeParagraph(makeRun('', false, 8), { spaceAfter: 80, line: 160 })}
         `;
 
-        // 4. Tabel Tanda Tangan (3 kolom: Kiri 3700, Spacer 2400, Kanan 4100)
+        // 4. Tabel Tanda Tangan (4 baris x 3 kolom agar tanggal, jabatan, slot TTD, & nama 100% sejajar horizontal)
         const jab1Lines = String(doc['jabatan-1'] || 'Mengetahui,\nKepala SDIT Ihsanul Amal').split(/\r?\n/);
         const jab2Lines = String(doc['jabatan-2'] || 'Guru Wafa').split(/\r?\n/);
         const ttd1Info = mediaRefs.ttd1;
@@ -335,34 +335,38 @@
             ? makeParagraph(buildDrawingXml(ttd2Info.rId, docPrCounter.next(), ttd2Info.cx, ttd2Info.cy, 'TTD Guru'), { align: 'center', spaceBefore: 20, spaceAfter: 20 })
             : makeParagraph(makeRun(''), { spaceAfter: 300 });
 
-        const leftJabLines = jab1Lines.length;
-        const rightJabLines = jab2Lines.length;
-        const leftPad = rightJabLines > leftJabLines ? Array(rightJabLines - leftJabLines).fill('').map(() => makeParagraph(makeRun(''), { spaceAfter: 0 })).join('') : '';
-        const rightPad = leftJabLines > rightJabLines ? Array(leftJabLines - rightJabLines).fill('').map(() => makeParagraph(makeRun(''), { spaceAfter: 0 })).join('') : '';
+        const row1DateXml = `<w:tr><w:trPr><w:cantSplit/></w:trPr>
+            <w:tc><w:tcPr><w:tcW w:w="3700" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''), { align: 'center', spaceAfter: 20 })}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="4100" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(doc.tanggal || '', false), { align: 'center', spaceAfter: 20 })}</w:tc>
+        </w:tr>`;
 
-        const leftCellXml = `<w:tc><w:tcPr><w:tcW w:w="3700" w:type="dxa"/>${borderNone}</w:tcPr>
-            ${makeParagraph(makeRun(''), { spaceAfter: 40 })}
-            ${jab1Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 0 })).join('')}
-            ${leftPad}
-            ${leftTtdSlot}
-            ${makeParagraph(makeRun(doc['nama-1'] || '', false), { align: 'center' })}
-        </w:tc>`;
+        const row2TitleXml = `<w:tr><w:trPr><w:cantSplit/></w:trPr>
+            <w:tc><w:tcPr><w:tcW w:w="3700" w:type="dxa"/>${borderNone}</w:tcPr>${jab1Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 0 })).join('')}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="4100" w:type="dxa"/>${borderNone}</w:tcPr>${jab2Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 0 })).join('')}</w:tc>
+        </w:tr>`;
 
-        const midCellXml = `<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>`;
+        const row3TtdXml = `<w:tr><w:trPr><w:cantSplit/></w:trPr>
+            <w:tc><w:tcPr><w:tcW w:w="3700" w:type="dxa"/>${borderNone}<w:vAlign w:val="center"/></w:tcPr>${leftTtdSlot}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="4100" w:type="dxa"/>${borderNone}<w:vAlign w:val="center"/></w:tcPr>${rightTtdSlot}</w:tc>
+        </w:tr>`;
 
-        const rightCellXml = `<w:tc><w:tcPr><w:tcW w:w="4100" w:type="dxa"/>${borderNone}</w:tcPr>
-            ${makeParagraph(makeRun(doc.tanggal || '', false), { align: 'center', spaceAfter: 40 })}
-            ${jab2Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 0 })).join('')}
-            ${rightPad}
-            ${rightTtdSlot}
-            ${makeParagraph(makeRun(doc['nama-2'] || '', false), { align: 'center' })}
-        </w:tc>`;
+        const row4NameXml = `<w:tr><w:trPr><w:cantSplit/></w:trPr>
+            <w:tc><w:tcPr><w:tcW w:w="3700" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(doc['nama-1'] || '', false), { align: 'center' })}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="4100" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(doc['nama-2'] || '', false), { align: 'center' })}</w:tc>
+        </w:tr>`;
 
         const signTableXml = `
             <w:tbl>
                 <w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>
                 <w:tblGrid><w:gridCol w:w="3700"/><w:gridCol w:w="2400"/><w:gridCol w:w="4100"/></w:tblGrid>
-                <w:tr><w:trPr><w:cantSplit/></w:trPr>${leftCellXml}${midCellXml}${rightCellXml}</w:tr>
+                ${row1DateXml}
+                ${row2TitleXml}
+                ${row3TtdXml}
+                ${row4NameXml}
             </w:tbl>
         `;
 
