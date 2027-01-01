@@ -7,6 +7,7 @@
     'use strict';
 
     const store = global.WAFA_MATERI_BANK = global.WAFA_MATERI_BANK || {};
+    const topicsStore = global.WAFA_TOPICS_BANK = global.WAFA_TOPICS_BANK || {};
 
     function normalizeBookKey(jilid) {
         const s = String(jilid || '').trim().toLowerCase();
@@ -21,8 +22,15 @@
         return s;
     }
 
-    function registerBook(bookKey, entries) {
+    function registerBook(bookKey, entries, topics = null) {
         store[bookKey] = Array.isArray(entries) ? entries : [];
+        if (Array.isArray(topics)) {
+            topicsStore[bookKey] = topics;
+        }
+    }
+
+    function getTopics(bookKey) {
+        return topicsStore[bookKey] || [];
     }
 
     function lookup(jilid, hal) {
@@ -59,11 +67,59 @@
         return lines.join('\n');
     }
 
+    function buildQuranTajwidGharibRppFields({ jilid, hal, companionType = 'wafa-tajwid', hukum = '' }) {
+        const isGharib = companionType === 'wafa-gharib';
+        const jenisLabel = isGharib ? 'Gharib' : 'Tajwid';
+        const juzMatch = String(jilid || '').match(/juz\s*(\d+)/i);
+        const quranPart = juzMatch
+            ? `Al Qur’an Juz ${juzMatch[1]}`
+            : (hal && hal !== '...' ? `Al Qur’an Hal. ${hal}` : 'Al Qur’an');
+        const hukumClean = (hukum || '').trim() || (isGharib ? 'Bacaan Gharib' : "Mad Thobi'i");
+
+        return {
+            'judul-rpp': 'Rencana Pelaksanaan Pembelajaran (RPP) Tilawah Al Qur’an',
+            buku: isGharib ? 'Al Qur’an didampingi Wafa Gharib' : 'Al Qur’an didampingi Wafa Tajwid',
+            materi: `${quranPart} dan ${hukumClean}`,
+            indikator: `Murid Dapat Membaca Al Qur’an Sesuai Dengan Bacaan ${jenisLabel} (${hukumClean})`,
+            'waktu-total': "50'",
+            'p1-keg': "a. Guru mengucapkan salam pembuka\nb. Guru mengajak murid untuk berdo'a bersama",
+            'p1-sarana': '-',
+            'p1-waktu': "5'",
+            'p2-keg': '-',
+            'p2-sarana': '-',
+            'p2-waktu': "0'",
+            'p3-keg': [
+                'Penanaman Konsep',
+                `a. Penjelasan: Guru mengadakan simulasi konsep cara bacaan ${hukumClean} dan contohnya, murid mengikuti dan menirukan bacaan guru.`,
+                'b. Pengulangan:',
+                `• Guru memberikan contoh hukum ${hukumClean} dan memberikan penekanan materi pada tulisan yang berwarna merah. Serta memberikan penjelasan terkait kesalahan dalam membaca hukum bacaan ${hukumClean}. Murid menyimak, mengikuti dan menirukan bacaan guru.`,
+                '• Guru memberikan contoh bacaan al qur’an dengan irama hijaz pada halaman yang telah ditentukan. Murid mengikuti dan menirukan bacaan guru.'
+            ].join('\n'),
+            'p3-sarana': isGharib ? 'Al Qur’an\n\nWafa Gharib' : 'Al Qur’an\n\nWafa\nBT-6',
+            'p3-waktu': "15'",
+            'p4-keg': [
+                'Baca Simak Klasikal (BSK)',
+                `a. Murid yang terpilih diminta membacakan latihan hukum bacaan ${hukumClean} pada ayat al qur’an yang telah ditentukan, murid yang lain menyimak`,
+                '',
+                'Baca Simak Privat (BSP)',
+                'a. Murid membaca halaman al qur’an yang telah ditentukan bergantian',
+                'b. Guru menilai bacaan al qur’an murid'
+            ].join('\n'),
+            'p4-sarana': '',
+            'p4-waktu': "25'",
+            'p5-keg': 'Guru mengajak murid kembali mengangkat tangan dan berdoa bersama, lalu menutup pembelajaran dengan salam.',
+            'p5-sarana': '-',
+            'p5-waktu': "5'"
+        };
+    }
+
     global.WafaBankMateri = {
         normalizeBookKey,
         registerBook,
+        getTopics,
         lookup,
         buildP3Kegiatan,
+        buildQuranTajwidGharibRppFields,
         getRegisteredBooks: () => Object.keys(store)
     };
 })(window);
