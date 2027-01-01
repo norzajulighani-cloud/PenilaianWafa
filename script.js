@@ -123,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rppDocs: 'wafa_portal_rpp_docs',
         activeRppId: 'wafa_portal_active_rpp_id',
         rppRefs: 'wafa_portal_rpp_refs',
+        companions: 'wafa_portal_companions',
         demoData: 'wafa_portal_demo_sheets'
     };
 
@@ -156,6 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let rppDocs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rppDocs), null);
     let activeRppId = localStorage.getItem(STORAGE_KEYS.activeRppId) || '';
     let rppRefs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rppRefs), {});
+    let sessionCompanions = safeJsonParse(localStorage.getItem(STORAGE_KEYS.companions), {});
     let demoSheetCache = safeJsonParse(localStorage.getItem(STORAGE_KEYS.demoData), {});
 
     // Runtime state (harus dideklarasikan sebelum fungsi helper/init memakainya)
@@ -799,16 +801,70 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('modal-hal').value = existing.hal || '';
         document.getElementById('modal-is-rpp-ref').checked = rppRefs[getRefKey(block.id)] === String(student.rowIndex);
+
+        // Set companion Tajwid/Gharib state for Al-Qur'an students
+        const savedComp = sessionCompanions[getRefKey(block.id)] || {};
+        const compTypeSel = document.getElementById('modal-companion-type');
+        const defaultType = /gharib/i.test(targetJilid) ? 'wafa-gharib' : (savedComp.type || 'wafa-tajwid');
+        compTypeSel.value = defaultType;
+        populateCompanionTopics(defaultType, savedComp.hukum || '');
+
         updateModalMateriPreview();
 
         document.getElementById('student-modal-backdrop').classList.remove('hidden');
     }
 
+    function isQuranOrCompanionJilid(jilid) {
+        const s = String(jilid || '').trim().toLowerCase();
+        return /juz\s*\d+|al-?qur|tajwid|gharib|ghorib/i.test(s);
+    }
+
+    function populateCompanionTopics(bookKey, preferredHukum = '') {
+        const topicSel = document.getElementById('modal-companion-topic');
+        if (!topicSel) return;
+        topicSel.innerHTML = '';
+        const topics = window.WafaBankMateri ? window.WafaBankMateri.getTopics(bookKey) : [];
+
+        if (topics.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = bookKey === 'wafa-gharib' ? 'Materi Gharib belum ditambahkan' : 'Belum ada daftar materi';
+            topicSel.appendChild(opt);
+            return;
+        }
+
+        topics.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t.hukum;
+            opt.textContent = `${t.hukum} (Hal. ${t.hal})`;
+            if (preferredHukum && t.hukum === preferredHukum) opt.selected = true;
+            topicSel.appendChild(opt);
+        });
+    }
+
     function updateModalMateriPreview() {
         const box = document.getElementById('modal-materi-preview');
+        const compBox = document.getElementById('modal-companion-box');
         if (!box) return;
         const jilid = document.getElementById('modal-jilid').value;
         const hal = document.getElementById('modal-hal').value.trim();
+
+        const useCompanion = isQuranOrCompanionJilid(jilid);
+        if (compBox) {
+            compBox.classList.toggle('hidden', !useCompanion);
+        }
+
+        if (useCompanion) {
+            const compType = document.getElementById('modal-companion-type').value;
+            const compHukum = document.getElementById('modal-companion-topic').value;
+            if (compHukum) {
+                const labelBuku = compType === 'wafa-gharib' ? 'Wafa Gharib' : 'Wafa Tajwid';
+                box.innerHTML = `✨ <strong>Materi RPP Terdeteksi:</strong> ${formatJilidLabel(jilid)} &amp; ${compHukum} (${labelBuku})`;
+                box.classList.remove('hidden');
+                return;
+            }
+        }
+
         const entry = (window.WafaBankMateri && jilid && hal) ? window.WafaBankMateri.lookup(jilid, hal) : null;
 
         if (entry) {
@@ -903,6 +959,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (hal) student.latestHal = hal;
 
         const refKey = getRefKey(block.id);
+        if (isQuranOrCompanionJilid(jilid)) {
+            sessionCompanions[refKey] = {
+                type: document.getElementById('modal-companion-type').value,
+                hukum: document.getElementById('modal-companion-topic').value
+            };
+            localStorage.setItem(STORAGE_KEYS.companions, JSON.stringify(sessionCompanions));
+        }
         if (document.getElementById('modal-is-rpp-ref').checked) {
             rppRefs[refKey] = String(student.rowIndex);
             saveRppRefs();
@@ -1033,31 +1096,58 @@ document.addEventListener('DOMContentLoaded', () => {
             const saranaBook = jilidNumMatch ? `Wafa BT-${jilidNumMatch[1]}` : bukuDisplay;
             const bukuWithHal = (hal && hal !== '...') ? `${bukuDisplay} hal. ${hal}` : bukuDisplay;
 
-            const detectedMateri = (window.WafaBankMateri && hal && hal !== '...')
-                ? window.WafaBankMateri.lookup(jilid, hal)
-                : null;
+            let rppOverrides;
+            if (isQuranOrCompanionJilid(jilid) && window.WafaBankMateri) {
+                const comp = sessionCompanions[getRefKey(block.id)] || {};
+                const compType = comp.type || (/gharib/i.test(jilid) ? 'wafa-gharib' : 'wafa-tajwid');
+                let hukumName = comp.hukum || '';
+                if (!hukumName && hal && hal !== '...') {
+                    const entryByPage = window.WafaBankMateri.lookup(compType, hal);
+                    if (entryByPage) hukumName = entryByPage.hukum || entryByPage.materi;
+                }
+                const tajwidGharibFields = window.WafaBankMateri.buildQuranTajwidGharibRppFields({
+                    jilid,
+                    hal,
+                    companionType: compType,
+                    hukum: hukumName
+                });
+                rppOverrides = Object.assign({
+                    method: activeMethod,
+                    pertemuan: pertemuan,
+                    kelas: kelasDisplay,
+                    tanggal_raw: parsedDate.raw,
+                    tanggal: tanggalStr,
+                    'nama-2': activeTeacher,
+                    'ttd-1': settings.ttdKepsek || '',
+                    'ttd-2': settings.ttdGuru || ''
+                }, tajwidGharibFields);
+            } else {
+                const detectedMateri = (window.WafaBankMateri && hal && hal !== '...')
+                    ? window.WafaBankMateri.lookup(jilid, hal)
+                    : null;
 
-            const rppOverrides = {
-                method: activeMethod,
-                'judul-rpp': `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku ${bukuDisplay}`,
-                buku: bukuWithHal,
-                pertemuan: pertemuan,
-                kelas: kelasDisplay,
-                materi: detectedMateri ? detectedMateri.materi : `Halaman ${hal}`,
-                indikator: detectedMateri
-                    ? detectedMateri.indikator
-                    : `Siswa mampu mengenal, memahami, dan membaca ${bukuDisplay} halaman ${hal}.`,
-                'p3-sarana': activeMethod === 'BSK' ? `${saranaBook}\nKartu peraga` : saranaBook,
-                'p4-sarana': saranaBook,
-                tanggal_raw: parsedDate.raw,
-                tanggal: tanggalStr,
-                'nama-2': activeTeacher,
-                'ttd-1': settings.ttdKepsek || '',
-                'ttd-2': settings.ttdGuru || ''
-            };
+                rppOverrides = {
+                    method: activeMethod,
+                    'judul-rpp': `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku ${bukuDisplay}`,
+                    buku: bukuWithHal,
+                    pertemuan: pertemuan,
+                    kelas: kelasDisplay,
+                    materi: detectedMateri ? detectedMateri.materi : `Halaman ${hal}`,
+                    indikator: detectedMateri
+                        ? detectedMateri.indikator
+                        : `Siswa mampu mengenal, memahami, dan membaca ${bukuDisplay} halaman ${hal}.`,
+                    'p3-sarana': activeMethod === 'BSK' ? `${saranaBook}\nKartu peraga` : saranaBook,
+                    'p4-sarana': saranaBook,
+                    tanggal_raw: parsedDate.raw,
+                    tanggal: tanggalStr,
+                    'nama-2': activeTeacher,
+                    'ttd-1': settings.ttdKepsek || '',
+                    'ttd-2': settings.ttdGuru || ''
+                };
 
-            if (detectedMateri && window.WafaBankMateri) {
-                rppOverrides['p3-keg'] = window.WafaBankMateri.buildP3Kegiatan(detectedMateri, activeMethod);
+                if (detectedMateri && window.WafaBankMateri) {
+                    rppOverrides['p3-keg'] = window.WafaBankMateri.buildP3Kegiatan(detectedMateri, activeMethod);
+                }
             }
 
             rppDocs[docKey] = createDefaultRppDoc(
@@ -1739,6 +1829,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('modal-jilid').addEventListener('change', updateModalMateriPreview);
         document.getElementById('modal-hal').addEventListener('input', updateModalMateriPreview);
+        document.getElementById('modal-companion-type').addEventListener('change', e => {
+            populateCompanionTopics(e.target.value);
+            updateModalMateriPreview();
+        });
+        document.getElementById('modal-companion-topic').addEventListener('change', updateModalMateriPreview);
 
         document.getElementById('btn-hal-minus').addEventListener('click', () => {
             const inp = document.getElementById('modal-hal');
