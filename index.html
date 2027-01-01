@@ -113,10 +113,9 @@
                     </div>
                     <div class="session-field">
                         <label>Metode Sesi (Semua Ananda)</label>
-                        <div class="segmented-toggle cols-3" id="method-toggle">
-                            <button type="button" class="seg-btn active" data-method="BSK">BSK</button>
-                            <button type="button" class="seg-btn" data-method="BSP">BSP</button>
-                            <button type="button" class="seg-btn" data-method="DRILL">Drill (Latihan)</button>
+                        <div class="segmented-toggle" id="method-toggle">
+                            <button type="button" class="seg-btn active" data-method="BSK">BSK (Klasikal)</button>
+                            <button type="button" class="seg-btn" data-method="BSP">BSP (Privat)</button>
                         </div>
                     </div>
                 </div>
@@ -546,6 +545,15 @@
                         </div>
                     </div>
                     <div class="materi-detected-box hidden" id="modal-materi-preview"></div>
+
+                    <!-- Mode Drill / Pengulangan Acak (per ananda) -->
+                    <label class="drill-toggle-card" id="modal-drill-toggle-wrap">
+                        <input type="checkbox" id="modal-is-drill">
+                        <div class="drill-toggle-text">
+                            <strong>🔁 Mode Drill / Pengulangan Acak</strong>
+                            <span>Centang jika ananda mengulang materi secara acak tanpa halaman khusus (RPP otomatis format Latihan · BSP 40&apos;).</span>
+                        </div>
+                    </label>
 
                     <!-- Pendamping Al-Qur'an (Tajwid / Gharib) -->
                     <div class="companion-box hidden" id="modal-companion-box">

@@ -135,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activeRppId: 'wafa_portal_active_rpp_id',
         rppRefs: 'wafa_portal_rpp_refs',
         companions: 'wafa_portal_companions',
+        drills: 'wafa_portal_drills',
         demoData: 'wafa_portal_demo_sheets'
     };
 
@@ -169,6 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeRppId = localStorage.getItem(STORAGE_KEYS.activeRppId) || '';
     let rppRefs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rppRefs), {});
     let sessionCompanions = safeJsonParse(localStorage.getItem(STORAGE_KEYS.companions), {});
+    let sessionDrills = safeJsonParse(localStorage.getItem(STORAGE_KEYS.drills), {});
     let demoSheetCache = safeJsonParse(localStorage.getItem(STORAGE_KEYS.demoData), {});
 
     // Runtime state (harus dideklarasikan sebelum fungsi helper/init memakainya)
@@ -676,6 +678,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${activeTeacher}__${activeDate}__${blockId}`;
     }
 
+    function getStudentDateKey(rowIndex) {
+        return `${activeTeacher}__${activeDate}__${rowIndex}`;
+    }
+
+    function isStudentDrillOnActiveDate(student) {
+        if (!student) return false;
+        const sc = (student.scoresByDate && student.scoresByDate[activeDate]) || {};
+        return Boolean(sc.isDrill || sessionDrills[getStudentDateKey(student.rowIndex)]);
+    }
+
     function renderStudentGrid() {
         const grid = document.getElementById('student-grid');
         const allInScope = getVisibleStudents(true);
@@ -687,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         allInScope.forEach(({ block, student }) => {
             const score = (student.scoresByDate && student.scoresByDate[activeDate]) || {};
-            if (score.tulis || score.baca || score.jilid || score.hal) filledCount++;
+            if (score.tulis || score.baca || score.jilid || score.hal || isStudentDrillOnActiveDate(student)) filledCount++;
             if (rppRefs[getRefKey(block.id)] === String(student.rowIndex)) {
                 refNames.push(`${student.nama} (${block.label})`);
             }
@@ -699,9 +711,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         list.forEach(({ block, student }) => {
             const score = (student.scoresByDate && student.scoresByDate[activeDate]) || {};
+            const isDrill = isStudentDrillOnActiveDate(student);
             const hasTulis = Boolean(score.tulis);
             const hasBaca = Boolean(score.baca);
-            const hasJilid = Boolean(score.jilid || score.hal);
+            const hasJilid = Boolean(score.jilid || score.hal || isDrill);
             const isGraded = hasTulis || hasBaca || hasJilid;
 
             const isRef = rppRefs[getRefKey(block.id)] === String(student.rowIndex);
@@ -709,8 +722,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const pillsHtml = [];
             if (hasBaca) pillsHtml.push(`<span class="score-pill baca">Baca: ${score.baca}</span>`);
             if (hasTulis) pillsHtml.push(`<span class="score-pill tulis">Tulis: ${score.tulis}</span>`);
-            if (score.jilid || score.hal) {
-                pillsHtml.push(`<span class="score-pill jilid">${formatJilidLabel(score.jilid)} · Hal. ${score.hal || '-'}</span>`);
+            if (score.jilid || score.hal || isDrill) {
+                const halLabel = isDrill ? 'Drill (Acak)' : `Hal. ${score.hal || '-'}`;
+                pillsHtml.push(`<span class="score-pill jilid">${formatJilidLabel(score.jilid)} · ${halLabel}</span>`);
             }
 
             const fallbackPrev = (student.latestJilid || student.latestHal)
@@ -813,6 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
         jilidSelect.value = targetJilid;
 
         document.getElementById('modal-hal').value = existing.hal || '';
+        document.getElementById('modal-is-drill').checked = isStudentDrillOnActiveDate(student);
         document.getElementById('modal-is-rpp-ref').checked = rppRefs[getRefKey(block.id)] === String(student.rowIndex);
 
         // Set companion Tajwid/Gharib state for Al-Qur'an students
@@ -822,9 +837,22 @@ document.addEventListener('DOMContentLoaded', () => {
         compTypeSel.value = defaultType;
         populateCompanionTopics(defaultType, savedComp.hukum || '');
 
+        syncModalDrillState();
         updateModalMateriPreview();
 
         document.getElementById('student-modal-backdrop').classList.remove('hidden');
+    }
+
+    function syncModalDrillState() {
+        const drillCb = document.getElementById('modal-is-drill');
+        const halInput = document.getElementById('modal-hal');
+        const stepper = halInput ? halInput.closest('.stepper-input') : null;
+        if (!drillCb || !halInput) return;
+
+        const isDrill = drillCb.checked;
+        halInput.disabled = isDrill;
+        halInput.placeholder = isDrill ? 'Drill (acak)' : '12';
+        if (stepper) stepper.classList.toggle('is-disabled', isDrill);
     }
 
     function isQuranOrCompanionJilid(jilid) {
@@ -865,6 +893,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateModalMateriPreview() {
         const box = document.getElementById('modal-materi-preview');
         const compBox = document.getElementById('modal-companion-box');
+        const drillWrap = document.getElementById('modal-drill-toggle-wrap');
+        const drillCb = document.getElementById('modal-is-drill');
         if (!box) return;
         const jilid = document.getElementById('modal-jilid').value;
         const hal = document.getElementById('modal-hal').value.trim();
@@ -872,6 +902,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const useCompanion = isQuranOrCompanionJilid(jilid);
         if (compBox) {
             compBox.classList.toggle('hidden', !useCompanion);
+        }
+        if (drillWrap) {
+            drillWrap.classList.toggle('hidden', useCompanion);
+            if (useCompanion && drillCb && drillCb.checked) {
+                drillCb.checked = false;
+                syncModalDrillState();
+            }
         }
 
         if (useCompanion) {
@@ -885,8 +922,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        if (activeMethod === 'DRILL' && !useCompanion) {
-            box.innerHTML = `🔁 <strong>Mode Drill Aktif:</strong> RPP otomatis memakai format <strong>Latihan</strong> (P3: -, P4: BSP 40').`;
+        const isDrill = Boolean(drillCb && drillCb.checked && !useCompanion);
+        if (isDrill) {
+            box.innerHTML = `🔁 <strong>Mode Drill Aktif:</strong> Pengulangan materi acak tanpa halaman khusus (RPP otomatis format <strong>Latihan</strong> · BSP 40').`;
             box.classList.remove('hidden');
             return;
         }
@@ -899,16 +937,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (entry || suggestDrill) {
             let html = entry ? `✨ <strong>Materi RPP Terdeteksi:</strong> ${entry.materi}` : '';
             if (suggestDrill) {
-                html += `<div class="drill-hint-row"><span>🔁 ${prevHalNum >= 44 ? 'Ananda sudah mencapai Hal. 44 (mengulang acak?)' : 'Sudah di Hal. 44 (tamat)'}.</span><button type="button" class="btn-inline-drill" id="btn-enable-drill-inline">Pakai Format Drill</button></div>`;
+                html += `<div class="drill-hint-row"><span>🔁 ${prevHalNum >= 44 ? 'Ananda sudah mencapai Hal. 44 (mengulang acak?)' : 'Sudah di Hal. 44 (tamat)'}.</span><button type="button" class="btn-inline-drill" id="btn-enable-drill-inline">Aktifkan Mode Drill</button></div>`;
             }
             box.innerHTML = html;
             box.classList.remove('hidden');
             const drillBtn = document.getElementById('btn-enable-drill-inline');
-            if (drillBtn) {
+            if (drillBtn && drillCb) {
                 drillBtn.addEventListener('click', () => {
-                    setSessionMethod('DRILL');
+                    drillCb.checked = true;
+                    syncModalDrillState();
                     updateModalMateriPreview();
-                    showToast('Metode sesi diubah ke Drill (Latihan).');
+                    showToast('Mode Drill diaktifkan untuk ananda ini.');
                 });
             }
         } else {
@@ -984,13 +1023,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const bacaRaw = selectedBaca ? selectedBaca.dataset.baca : '';
         const tulisRaw = selectedTulis ? selectedTulis.dataset.tulis : '';
         const jilid = document.getElementById('modal-jilid').value;
-        const hal = document.getElementById('modal-hal').value.trim();
+        const isDrill = Boolean(document.getElementById('modal-is-drill').checked) && !isQuranOrCompanionJilid(jilid);
+        const hal = isDrill ? '' : document.getElementById('modal-hal').value.trim();
 
         const formattedScore = {
             tulis: formatScoreForSheet(tulisRaw, TULIS_RUBRIC),
             baca: formatScoreForSheet(bacaRaw, BACA_RUBRIC),
             jilid: jilid,
-            hal: hal
+            hal: hal,
+            isDrill: isDrill
         };
 
         if (!student.scoresByDate) student.scoresByDate = {};
@@ -998,6 +1039,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (jilid) student.latestJilid = jilid;
         if (hal) student.latestHal = hal;
+
+        const studentDateKey = getStudentDateKey(student.rowIndex);
+        if (isDrill) {
+            sessionDrills[studentDateKey] = true;
+        } else {
+            delete sessionDrills[studentDateKey];
+        }
+        localStorage.setItem(STORAGE_KEYS.drills, JSON.stringify(sessionDrills));
 
         const refKey = getRefKey(block.id);
         if (isQuranOrCompanionJilid(jilid)) {
@@ -1116,12 +1165,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!refEntry) {
                 refEntry = block.students.find(s => {
                     const sc = s.scoresByDate && s.scoresByDate[activeDate];
-                    return sc && (sc.jilid || sc.hal);
+                    return sc && (sc.jilid || sc.hal || isStudentDrillOnActiveDate(s));
                 });
             }
             if (!refEntry) return;
 
             const refScore = (refEntry.scoresByDate && refEntry.scoresByDate[activeDate]) || {};
+            const refIsDrill = isStudentDrillOnActiveDate(refEntry);
             const jilid = refScore.jilid || refEntry.latestJilid || 'Wafa 4';
             const hal = refScore.hal || refEntry.latestHal || '...';
             const bukuDisplay = formatBukuTitle(jilid);
@@ -1162,14 +1212,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     'ttd-1': settings.ttdKepsek || '',
                     'ttd-2': settings.ttdGuru || ''
                 }, tajwidGharibFields);
-            } else if (activeMethod === 'DRILL' && window.WafaBankMateri) {
+            } else if (refIsDrill && window.WafaBankMateri) {
                 const drillFields = window.WafaBankMateri.buildDrillRppFields({
                     jilid,
                     bukuDisplay,
                     saranaBook
                 });
                 rppOverrides = Object.assign({
-                    method: activeMethod,
+                    method: 'DRILL',
                     pertemuan: pertemuan,
                     kelas: kelasDisplay,
                     tanggal_raw: parsedDate.raw,
@@ -1900,6 +1950,10 @@ document.addEventListener('DOMContentLoaded', () => {
             updateModalMateriPreview();
         });
         document.getElementById('modal-hal').addEventListener('input', updateModalMateriPreview);
+        document.getElementById('modal-is-drill').addEventListener('change', () => {
+            syncModalDrillState();
+            updateModalMateriPreview();
+        });
         document.getElementById('modal-companion-type').addEventListener('change', e => {
             populateCompanionTopics(e.target.value);
             updateModalMateriPreview();
