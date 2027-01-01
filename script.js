@@ -415,11 +415,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (settings.gasUrl) {
             pill.classList.add('online');
             pill.classList.remove('demo');
-            label.textContent = 'Terhubung Google Sheet';
+            label.textContent = 'Sheet Terhubung';
         } else {
             pill.classList.remove('online');
             pill.classList.add('demo');
-            label.textContent = 'Mode Demo Lokal';
+            label.textContent = 'Mode Demo';
         }
     }
 
@@ -730,7 +730,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const fallbackPrev = (student.latestJilid || student.latestHal)
                 ? `Terakhir: ${formatJilidLabel(student.latestJilid)} Hal. ${student.latestHal || '-'}`.trim()
-                : 'Belum ada nilai tanggal ini';
+                : 'Belum ada nilai — ketuk untuk isi';
+
+            const dotsHtml = isGraded
+                ? `<div class="student-dots">
+                        <span class="dot ${hasTulis ? 'filled-tulis' : ''}" title="Nilai Tulis"></span>
+                        <span class="dot ${hasBaca ? 'filled-baca' : ''}" title="Nilai Baca"></span>
+                        <span class="dot ${hasJilid ? 'filled-jilid' : ''}" title="Jilid & Hal"></span>
+                    </div>`
+                : '';
 
             const card = document.createElement('div');
             card.className = 'student-card' + (isGraded ? ' has-graded' : '') + (isRef ? ' is-rpp-ref' : '');
@@ -742,11 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="student-class-tag">${student.kelas || block.label}</span>
                     </div>
                     <div class="student-meta-row">
-                        <div class="student-dots">
-                            <span class="dot ${hasTulis ? 'filled-tulis' : ''}" title="Nilai Tulis"></span>
-                            <span class="dot ${hasBaca ? 'filled-baca' : ''}" title="Nilai Baca"></span>
-                            <span class="dot ${hasJilid ? 'filled-jilid' : ''}" title="Jilid & Hal"></span>
-                        </div>
+                        ${dotsHtml}
                         ${pillsHtml.length
                             ? `<div class="score-pills-row">${pillsHtml.join('')}</div>`
                             : `<span class="student-summary-text">${fallbackPrev}</span>`}
@@ -776,7 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('stat-progress').textContent = `${filledCount} / ${allInScope.length} Ananda`;
         document.getElementById('stat-rpp-student').textContent = refNames.length
             ? refNames.join(', ')
-            : 'Belum dipilih (tap ★ di kartu)';
+            : 'Belum dipilih';
 
         const pct = allInScope.length > 0 ? Math.round((filledCount / allInScope.length) * 100) : 0;
         const fillEl = document.getElementById('progress-fill');
@@ -1240,9 +1244,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? window.WafaBankMateri.lookup(jilid, hal)
                     : null;
 
+                const judulRppWafa = jilidNumMatch
+                    ? `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku Tilawah ${jilidNumMatch[1]}`
+                    : `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku ${bukuDisplay}`;
+
                 rppOverrides = {
                     method: activeMethod,
-                    'judul-rpp': `Rencana Pelaksanaan Pembelajaran (RPP) Wafa Buku ${bukuDisplay}`,
+                    'judul-rpp': judulRppWafa,
                     buku: bukuWithHal,
                     pertemuan: pertemuan,
                     kelas: kelasDisplay,

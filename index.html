@@ -86,9 +86,9 @@
     ======================================================== -->
     <main class="view-screen no-print" id="view-grading">
         <div class="workspace-header">
-            <div class="mode-pill" id="teacher-mode-badge">✓ PENGAMPU WAFA</div>
+            <div class="mode-pill hidden" id="teacher-mode-badge">✓ PENGAMPU WAFA</div>
             <h1 class="workspace-title" id="active-teacher-title">Pengampu Wafa</h1>
-            <p class="workspace-subtitle">PENILAIAN HARIAN &amp; RPP WORD OTOMATIS</p>
+            <p class="workspace-subtitle">Ketuk nama ananda untuk menilai · Ketuk ★ untuk acuan RPP</p>
         </div>
 
         <div class="container-main">
@@ -96,7 +96,7 @@
             <section class="session-panel">
                 <div class="session-grid">
                     <div class="session-field">
-                        <label for="session-date-select">Tanggal Pertemuan</label>
+                        <label for="session-date-select">Tanggal</label>
                         <div class="date-nav-row">
                             <button type="button" class="btn-date-nav" id="btn-date-prev" title="Tanggal Sebelumnya">◀</button>
                             <select id="session-date-select"></select>
@@ -104,7 +104,7 @@
                         </div>
                     </div>
                     <div class="session-field">
-                        <label for="session-pertemuan-input">Pertemuan Ke-</label>
+                        <label for="session-pertemuan-input">Pertemuan</label>
                         <div class="stepper-input">
                             <button type="button" id="btn-pertemuan-minus">−</button>
                             <input type="text" id="session-pertemuan-input" value="1" inputmode="numeric">
@@ -112,10 +112,10 @@
                         </div>
                     </div>
                     <div class="session-field">
-                        <label>Metode Sesi (Semua Ananda)</label>
+                        <label>Metode Sesi</label>
                         <div class="segmented-toggle" id="method-toggle">
-                            <button type="button" class="seg-btn active" data-method="BSK">BSK (Klasikal)</button>
-                            <button type="button" class="seg-btn" data-method="BSP">BSP (Privat)</button>
+                            <button type="button" class="seg-btn active" data-method="BSK">BSK</button>
+                            <button type="button" class="seg-btn" data-method="BSP">BSP</button>
                         </div>
                     </div>
                 </div>
@@ -134,8 +134,8 @@
                 </div>
                 <div class="status-filter-pills" id="status-filter-pills">
                     <button type="button" class="filter-chip active" data-filter="ALL">Semua</button>
-                    <button type="button" class="filter-chip" data-filter="UNGRADED">Belum Dinilai</button>
-                    <button type="button" class="filter-chip" data-filter="GRADED">Sudah Dinilai</button>
+                    <button type="button" class="filter-chip" data-filter="UNGRADED">Belum</button>
+                    <button type="button" class="filter-chip" data-filter="GRADED">Sudah</button>
                 </div>
             </div>
 
@@ -146,22 +146,14 @@
                     <strong id="stat-progress">0 / 0 Ananda</strong>
                 </div>
                 <div class="stat-item rpp-ref-indicator" id="stat-rpp-ref">
-                    <span class="stat-label">Acuan RPP:</span>
-                    <strong id="stat-rpp-student">Belum dipilih (tap ⭐ di kartu)</strong>
+                    <span class="stat-label">★ Acuan RPP:</span>
+                    <strong id="stat-rpp-student">Belum dipilih</strong>
                 </div>
             </div>
 
             <!-- Progress Bar -->
             <div class="progress-track">
                 <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
-            </div>
-
-            <!-- Legend for Status Dots -->
-            <div class="dots-legend">
-                <span><i class="dot dot-tulis"></i> Nilai Tulis</span>
-                <span><i class="dot dot-baca"></i> Nilai Baca</span>
-                <span><i class="dot dot-jilid"></i> Jilid &amp; Hal</span>
-                <span>⭐ Acuan RPP</span>
             </div>
 
             <!-- Student Cards Grid -->
@@ -414,16 +406,19 @@
                             </div>
                         </div>
 
-                        <!-- Find & Replace -->
                         <div class="kegiatan-box-dark">
-                            <h4>Cari &amp; Ganti Kata (Semua RPP)</h4>
-                            <div class="form-group-dark">
-                                <input type="text" id="input-find" placeholder="Kata dicari...">
-                            </div>
-                            <div class="form-group-dark">
-                                <input type="text" id="input-replace" placeholder="Ganti dengan...">
-                            </div>
-                            <button type="button" class="btn-gold-full" id="btn-replace-all">Ganti di Semua Dokumen</button>
+                            <details class="advanced-tools-details">
+                                <summary>Alat Lanjutan: Cari &amp; Ganti Kata</summary>
+                                <div class="advanced-tools-body">
+                                    <div class="form-group-dark">
+                                        <input type="text" id="input-find" placeholder="Kata dicari...">
+                                    </div>
+                                    <div class="form-group-dark">
+                                        <input type="text" id="input-replace" placeholder="Ganti dengan...">
+                                    </div>
+                                    <button type="button" class="btn-gold-full" id="btn-replace-all">Ganti di Semua Dokumen</button>
+                                </div>
+                            </details>
                         </div>
                     </div>
                 </div>

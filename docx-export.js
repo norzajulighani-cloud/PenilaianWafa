@@ -188,14 +188,14 @@
         return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${docPrId}" name="${escapeXml(name)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${docPrId}" name="${escapeXml(name)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
     }
 
-    function makeRun(text, bold = false) {
+    function makeRun(text, bold = false, szHalfPts = 24) {
         const rPr = bold
-            ? `<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>`
-            : `<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>`;
+            ? `<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:b/><w:sz w:val="${szHalfPts}"/><w:szCs w:val="${szHalfPts}"/></w:rPr>`
+            : `<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="${szHalfPts}"/><w:szCs w:val="${szHalfPts}"/></w:rPr>`;
         return `<w:r>${rPr}<w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r>`;
     }
 
-    function makeParagraph(runsXml, { align = 'left', spaceBefore = 0, spaceAfter = 0, line = 276 } = {}) {
+    function makeParagraph(runsXml, { align = 'left', spaceBefore = 0, spaceAfter = 0, line = 240 } = {}) {
         const jc = align !== 'left' ? `<w:jc w:val="${align}"/>` : '';
         return `<w:p><w:pPr>${jc}<w:spacing w:before="${spaceBefore}" w:after="${spaceAfter}" w:line="${line}" w:lineRule="auto"/></w:pPr>${runsXml}</w:p>`;
     }
@@ -215,10 +215,9 @@
             'Baca Simak Privat (BSP)'
         ];
 
-        return lines.map((line, idx) => {
+        return lines.map((line) => {
             const trimmed = line.trim();
-            const isLast = idx === lines.length - 1;
-            const spaceAfter = isLast ? 0 : 40;
+            const spaceAfter = 0;
 
             if (forceBold || exactBoldLines.includes(trimmed)) {
                 return makeParagraph(makeRun(line, true), { align, spaceAfter });
@@ -242,16 +241,16 @@
     function buildSingleRppPageXml(doc, mediaRefs, docPrCounter) {
         const borderNone = `<w:tcBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tcBorders>`;
         const borderSolid = `<w:tcBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tcBorders>`;
-        const cellMarMeta = `<w:tcMar><w:top w:w="40" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tcMar>`;
-        const cellMarMain = `<w:tcMar><w:top w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:left w:w="130" w:type="dxa"/><w:right w:w="130" w:type="dxa"/></w:tcMar>`;
+        const cellMarMeta = `<w:tcMar><w:top w:w="20" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:left w:w="35" w:type="dxa"/><w:right w:w="35" w:type="dxa"/></w:tcMar>`;
+        const cellMarMain = `<w:tcMar><w:top w:w="50" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar>`;
 
         // 1. Judul RPP
         const titleXml = makeParagraph(
             makeRun(doc['judul-rpp'] || 'Rencana Pelaksanaan Pembelajaran (RPP) Wafa', true),
-            { align: 'center', spaceBefore: 0, spaceAfter: 240 }
+            { align: 'center', spaceBefore: 0, spaceAfter: 120 }
         );
 
-        // 2. Tabel Metadata & Logo (8 kolom, sesuai Contoh RPP Wafa.docx)
+        // 2. Tabel Metadata & Logo (lebar total 10200 twips agar teks tidak banyak membungkus)
         const metaRowsData = [
             ['Buku', doc.buku || '', 'Pertemuan', doc.pertemuan || ''],
             ['Aspek', doc.aspek || '', 'Kelas', doc.kelas || ''],
@@ -269,34 +268,34 @@
 
         const metaRowsXml = metaRowsData.map((row, idx) => {
             const vMerge = idx === 0 ? '<w:vMerge w:val="restart"/>' : '<w:vMerge/>';
-            const logoCell = `<w:tc><w:tcPr><w:tcW w:w="1247" w:type="dxa"/>${vMerge}${borderNone}${cellMarMeta}</w:tcPr>${idx === 0 ? logoCellContent : makeParagraph(makeRun(''))}</w:tc>`;
+            const logoCell = `<w:tc><w:tcPr><w:tcW w:w="1150" w:type="dxa"/>${vMerge}${borderNone}${cellMarMeta}</w:tcPr>${idx === 0 ? logoCellContent : makeParagraph(makeRun(''))}</w:tc>`;
 
-            const c2 = `<w:tc><w:tcPr><w:tcW w:w="1171" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(row[0], false))}</w:tc>`;
-            const c3 = `<w:tc><w:tcPr><w:tcW w:w="168" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(':', false))}</w:tc>`;
-            const c4 = `<w:tc><w:tcPr><w:tcW w:w="3067" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${buildFormattedCellParagraphs(row[1], 'left', true)}</w:tc>`;
-            const c5 = `<w:tc><w:tcPr><w:tcW w:w="214" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>`;
-            const c6 = `<w:tc><w:tcPr><w:tcW w:w="1353" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(row[2], false))}</w:tc>`;
-            const c7 = `<w:tc><w:tcPr><w:tcW w:w="168" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(':', false))}</w:tc>`;
-            const c8 = `<w:tc><w:tcPr><w:tcW w:w="1638" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(row[3], true))}</w:tc>`;
+            const c2 = `<w:tc><w:tcPr><w:tcW w:w="1080" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(row[0], false))}</w:tc>`;
+            const c3 = `<w:tc><w:tcPr><w:tcW w:w="150" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(':', false))}</w:tc>`;
+            const c4 = `<w:tc><w:tcPr><w:tcW w:w="4240" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${buildFormattedCellParagraphs(row[1], 'left', true)}</w:tc>`;
+            const c5 = `<w:tc><w:tcPr><w:tcW w:w="200" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>`;
+            const c6 = `<w:tc><w:tcPr><w:tcW w:w="1300" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(row[2], false))}</w:tc>`;
+            const c7 = `<w:tc><w:tcPr><w:tcW w:w="150" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(':', false))}</w:tc>`;
+            const c8 = `<w:tc><w:tcPr><w:tcW w:w="1930" w:type="dxa"/>${borderNone}${cellMarMeta}</w:tcPr>${makeParagraph(makeRun(row[3], true))}</w:tc>`;
 
             return `<w:tr>${logoCell}${c2}${c3}${c4}${c5}${c6}${c7}${c8}</w:tr>`;
         }).join('');
 
         const metaTableXml = `
             <w:tbl>
-                <w:tblPr><w:tblW w:w="9026" w:type="dxa"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>
-                <w:tblGrid><w:gridCol w:w="1247"/><w:gridCol w:w="1171"/><w:gridCol w:w="168"/><w:gridCol w:w="3067"/><w:gridCol w:w="214"/><w:gridCol w:w="1353"/><w:gridCol w:w="168"/><w:gridCol w:w="1638"/></w:tblGrid>
+                <w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>
+                <w:tblGrid><w:gridCol w:w="1150"/><w:gridCol w:w="1080"/><w:gridCol w:w="150"/><w:gridCol w:w="4240"/><w:gridCol w:w="200"/><w:gridCol w:w="1300"/><w:gridCol w:w="150"/><w:gridCol w:w="1930"/></w:tblGrid>
                 ${metaRowsXml}
             </w:tbl>
-            ${makeParagraph(makeRun(''), { spaceAfter: 160 })}
+            ${makeParagraph(makeRun('', false, 8), { spaceAfter: 60, line: 160 })}
         `;
 
-        // 3. Tabel Utama 5P
+        // 3. Tabel Utama 5P (lebar total 10200 twips)
         const headerRowXml = `<w:tr><w:trPr><w:tblHeader/></w:trPr>
-            <w:tc><w:tcPr><w:tcW w:w="657" w:type="dxa"/>${borderSolid}${cellMarMain}<w:vAlign w:val="center"/></w:tcPr>${makeParagraph(makeRun('5', true), { align: 'center', spaceAfter: 20 })}${makeParagraph(makeRun('P', true), { align: 'center' })}</w:tc>
-            <w:tc><w:tcPr><w:tcW w:w="5491" w:type="dxa"/>${borderSolid}${cellMarMain}<w:vAlign w:val="center"/></w:tcPr>${makeParagraph(makeRun('KEGIATAN', true), { align: 'center' })}</w:tc>
-            <w:tc><w:tcPr><w:tcW w:w="1605" w:type="dxa"/>${borderSolid}${cellMarMain}<w:vAlign w:val="center"/></w:tcPr>${makeParagraph(makeRun('SARANA', true), { align: 'center' })}</w:tc>
-            <w:tc><w:tcPr><w:tcW w:w="1263" w:type="dxa"/>${borderSolid}${cellMarMain}<w:vAlign w:val="center"/></w:tcPr>${makeParagraph(makeRun('WAKTU', true), { align: 'center' })}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="600" w:type="dxa"/>${borderSolid}${cellMarMain}<w:vAlign w:val="center"/></w:tcPr>${makeParagraph(makeRun('5', true), { align: 'center', spaceAfter: 0 })}${makeParagraph(makeRun('P', true), { align: 'center' })}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="6750" w:type="dxa"/>${borderSolid}${cellMarMain}<w:vAlign w:val="center"/></w:tcPr>${makeParagraph(makeRun('KEGIATAN', true), { align: 'center' })}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="1650" w:type="dxa"/>${borderSolid}${cellMarMain}<w:vAlign w:val="center"/></w:tcPr>${makeParagraph(makeRun('SARANA', true), { align: 'center' })}</w:tc>
+            <w:tc><w:tcPr><w:tcW w:w="1200" w:type="dxa"/>${borderSolid}${cellMarMain}<w:vAlign w:val="center"/></w:tcPr>${makeParagraph(makeRun('WAKTU', true), { align: 'center' })}</w:tc>
         </w:tr>`;
 
         const pRowsXml = ['1', '2', '3', '4', '5'].map(num => {
@@ -305,55 +304,55 @@
             const wak = doc[`p${num}-waktu`] || '-';
 
             return `<w:tr>
-                <w:tc><w:tcPr><w:tcW w:w="657" w:type="dxa"/>${borderSolid}${cellMarMain}</w:tcPr>${makeParagraph(makeRun(`P${num}`, true), { align: 'center' })}</w:tc>
-                <w:tc><w:tcPr><w:tcW w:w="5491" w:type="dxa"/>${borderSolid}${cellMarMain}</w:tcPr>${buildFormattedCellParagraphs(keg, 'left')}</w:tc>
-                <w:tc><w:tcPr><w:tcW w:w="1605" w:type="dxa"/>${borderSolid}${cellMarMain}</w:tcPr>${buildFormattedCellParagraphs(sar, 'center')}</w:tc>
-                <w:tc><w:tcPr><w:tcW w:w="1263" w:type="dxa"/>${borderSolid}${cellMarMain}</w:tcPr>${makeParagraph(makeRun(wak, false), { align: 'center' })}</w:tc>
+                <w:tc><w:tcPr><w:tcW w:w="600" w:type="dxa"/>${borderSolid}${cellMarMain}</w:tcPr>${makeParagraph(makeRun(`P${num}`, true), { align: 'center' })}</w:tc>
+                <w:tc><w:tcPr><w:tcW w:w="6750" w:type="dxa"/>${borderSolid}${cellMarMain}</w:tcPr>${buildFormattedCellParagraphs(keg, 'left')}</w:tc>
+                <w:tc><w:tcPr><w:tcW w:w="1650" w:type="dxa"/>${borderSolid}${cellMarMain}</w:tcPr>${buildFormattedCellParagraphs(sar, 'center')}</w:tc>
+                <w:tc><w:tcPr><w:tcW w:w="1200" w:type="dxa"/>${borderSolid}${cellMarMain}</w:tcPr>${makeParagraph(makeRun(wak, false), { align: 'center' })}</w:tc>
             </w:tr>`;
         }).join('');
 
         const mainTableXml = `
             <w:tbl>
-                <w:tblPr><w:tblW w:w="9016" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tblBorders></w:tblPr>
-                <w:tblGrid><w:gridCol w:w="657"/><w:gridCol w:w="5491"/><w:gridCol w:w="1605"/><w:gridCol w:w="1263"/></w:tblGrid>
+                <w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tblBorders></w:tblPr>
+                <w:tblGrid><w:gridCol w:w="600"/><w:gridCol w:w="6750"/><w:gridCol w:w="1650"/><w:gridCol w:w="1200"/></w:tblGrid>
                 ${headerRowXml}
                 ${pRowsXml}
             </w:tbl>
-            ${makeParagraph(makeRun(''), { spaceAfter: 200 })}
+            ${makeParagraph(makeRun('', false, 8), { spaceAfter: 80, line: 160 })}
         `;
 
-        // 4. Tabel Tanda Tangan (3 kolom: Kiri 3465, Spacer 2050, Kanan 3511)
+        // 4. Tabel Tanda Tangan (3 kolom: Kiri 3700, Spacer 2400, Kanan 4100)
         const jab1Lines = String(doc['jabatan-1'] || 'Mengetahui,\nKepala SDIT Ihsanul Amal').split(/\r?\n/);
         const jab2Lines = String(doc['jabatan-2'] || 'Guru Wafa').split(/\r?\n/);
         const ttd1Info = mediaRefs.ttd1;
         const ttd2Info = mediaRefs.ttd2;
 
         const leftTtdSlot = ttd1Info
-            ? makeParagraph(buildDrawingXml(ttd1Info.rId, docPrCounter.next(), ttd1Info.cx, ttd1Info.cy, 'TTD Kepsek'), { align: 'center', spaceBefore: 60, spaceAfter: 60 })
-            : makeParagraph(makeRun(''), { spaceAfter: 480 });
+            ? makeParagraph(buildDrawingXml(ttd1Info.rId, docPrCounter.next(), ttd1Info.cx, ttd1Info.cy, 'TTD Kepsek'), { align: 'center', spaceBefore: 20, spaceAfter: 20 })
+            : makeParagraph(makeRun(''), { spaceAfter: 300 });
 
         const rightTtdSlot = ttd2Info
-            ? makeParagraph(buildDrawingXml(ttd2Info.rId, docPrCounter.next(), ttd2Info.cx, ttd2Info.cy, 'TTD Guru'), { align: 'center', spaceBefore: 60, spaceAfter: 60 })
-            : makeParagraph(makeRun(''), { spaceAfter: 480 });
+            ? makeParagraph(buildDrawingXml(ttd2Info.rId, docPrCounter.next(), ttd2Info.cx, ttd2Info.cy, 'TTD Guru'), { align: 'center', spaceBefore: 20, spaceAfter: 20 })
+            : makeParagraph(makeRun(''), { spaceAfter: 300 });
 
         const leftJabLines = jab1Lines.length;
         const rightJabLines = jab2Lines.length;
-        const leftPad = rightJabLines > leftJabLines ? Array(rightJabLines - leftJabLines).fill('').map(() => makeParagraph(makeRun(''), { spaceAfter: 40 })).join('') : '';
-        const rightPad = leftJabLines > rightJabLines ? Array(leftJabLines - rightJabLines).fill('').map(() => makeParagraph(makeRun(''), { spaceAfter: 40 })).join('') : '';
+        const leftPad = rightJabLines > leftJabLines ? Array(rightJabLines - leftJabLines).fill('').map(() => makeParagraph(makeRun(''), { spaceAfter: 0 })).join('') : '';
+        const rightPad = leftJabLines > rightJabLines ? Array(leftJabLines - rightJabLines).fill('').map(() => makeParagraph(makeRun(''), { spaceAfter: 0 })).join('') : '';
 
-        const leftCellXml = `<w:tc><w:tcPr><w:tcW w:w="3465" w:type="dxa"/>${borderNone}</w:tcPr>
-            ${makeParagraph(makeRun(''), { spaceAfter: 160 })}
-            ${jab1Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 40 })).join('')}
+        const leftCellXml = `<w:tc><w:tcPr><w:tcW w:w="3700" w:type="dxa"/>${borderNone}</w:tcPr>
+            ${makeParagraph(makeRun(''), { spaceAfter: 40 })}
+            ${jab1Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 0 })).join('')}
             ${leftPad}
             ${leftTtdSlot}
             ${makeParagraph(makeRun(doc['nama-1'] || '', false), { align: 'center' })}
         </w:tc>`;
 
-        const midCellXml = `<w:tc><w:tcPr><w:tcW w:w="1661" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>`;
+        const midCellXml = `<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/>${borderNone}</w:tcPr>${makeParagraph(makeRun(''))}</w:tc>`;
 
-        const rightCellXml = `<w:tc><w:tcPr><w:tcW w:w="3900" w:type="dxa"/>${borderNone}</w:tcPr>
-            ${makeParagraph(makeRun(doc.tanggal || '', false), { align: 'center', spaceAfter: 160 })}
-            ${jab2Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 40 })).join('')}
+        const rightCellXml = `<w:tc><w:tcPr><w:tcW w:w="4100" w:type="dxa"/>${borderNone}</w:tcPr>
+            ${makeParagraph(makeRun(doc.tanggal || '', false), { align: 'center', spaceAfter: 40 })}
+            ${jab2Lines.map(l => makeParagraph(makeRun(l, false), { align: 'center', spaceAfter: 0 })).join('')}
             ${rightPad}
             ${rightTtdSlot}
             ${makeParagraph(makeRun(doc['nama-2'] || '', false), { align: 'center' })}
@@ -361,8 +360,8 @@
 
         const signTableXml = `
             <w:tbl>
-                <w:tblPr><w:tblW w:w="9026" w:type="dxa"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>
-                <w:tblGrid><w:gridCol w:w="3465"/><w:gridCol w:w="1661"/><w:gridCol w:w="3900"/></w:tblGrid>
+                <w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>
+                <w:tblGrid><w:gridCol w:w="3700"/><w:gridCol w:w="2400"/><w:gridCol w:w="4100"/></w:tblGrid>
                 <w:tr><w:trPr><w:cantSplit/></w:trPr>${leftCellXml}${midCellXml}${rightCellXml}</w:tr>
             </w:tbl>
         `;
@@ -412,9 +411,9 @@
         const pageBodies = [];
         for (let i = 0; i < docList.length; i++) {
             const doc = docList[i];
-            const logoRef = await registerImage(doc.logo, 2.0, 1.2);
-            const ttd1Ref = await registerImage(doc['ttd-1'], 3.2, 1.5);
-            const ttd2Ref = await registerImage(doc['ttd-2'], 3.2, 1.5);
+            const logoRef = await registerImage(doc.logo, 1.9, 1.1);
+            const ttd1Ref = await registerImage(doc['ttd-1'], 2.8, 1.2);
+            const ttd2Ref = await registerImage(doc['ttd-2'], 2.8, 1.2);
 
             const pageXml = buildSingleRppPageXml(doc, { logo: logoRef, ttd1: ttd1Ref, ttd2: ttd2Ref }, docPrCounter);
             pageBodies.push(pageXml);
@@ -428,7 +427,7 @@
         ${joinedBody}
         <w:sectPr>
             <w:pgSz w:w="11906" w:h="16838"/>
-            <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>
+            <w:pgMar w:top="680" w:right="850" w:bottom="680" w:left="850" w:header="400" w:footer="400" w:gutter="0"/>
         </w:sectPr>
     </w:body>
 </w:document>`;
