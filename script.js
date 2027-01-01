@@ -45,6 +45,17 @@ document.addEventListener('DOMContentLoaded', () => {
         p4Waktu: "35'"
     };
 
+    const DRILL_PRESET = {
+        materi: "Latihan",
+        indikator: "Siswa mampu mengenal, memahami, dan membaca potongan ayat dengan benar sesuai materi yang telah diajarkan.",
+        p2Waktu: "-",
+        p3Keg: "Penanaman Konsep\na. Penjelasan : -\nb. Pengulangan : -",
+        p3Sarana: "-",
+        p3Waktu: "-",
+        p4Keg: "Baca Simak Privat (BSP)\n- Guru memanggil murid satu per satu untuk membaca secara privat di hadapan guru.\n- Murid yang tidak dipanggil mengerjakan tugas mandiri (menulis, mewarnai, atau latihan lainnya).\n- Guru menilai bacaan masing-masing murid di buku Prestasi dan memberikan umpan balik langsung.",
+        p4Waktu: "40'"
+    };
+
     const DEMO_TEACHERS = [
         'Nor Zajuli Ghani, S.Pd',
         'M. Hidayatullah, S.Pd',
@@ -330,7 +341,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function createDefaultRppDoc(title = 'Dokumen RPP Baru', overrides = {}) {
         const todayRaw = new Date().toISOString().slice(0, 10);
         const tanggalStr = settings.tempat ? `${settings.tempat}, ${formatIndonesianDate(todayRaw)}` : formatIndonesianDate(todayRaw);
-        const preset = overrides.method === 'BSP' ? BSP_PRESET : BSK_PRESET;
+        const preset = overrides.method === 'DRILL'
+            ? DRILL_PRESET
+            : (overrides.method === 'BSP' ? BSP_PRESET : BSK_PRESET);
 
         const base = {
             title,
@@ -842,6 +855,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function setSessionMethod(method) {
+        activeMethod = method;
+        document.querySelectorAll('#method-toggle .seg-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.method === method);
+        });
+    }
+
     function updateModalMateriPreview() {
         const box = document.getElementById('modal-materi-preview');
         const compBox = document.getElementById('modal-companion-box');
@@ -865,11 +885,32 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const entry = (window.WafaBankMateri && jilid && hal) ? window.WafaBankMateri.lookup(jilid, hal) : null;
-
-        if (entry) {
-            box.innerHTML = `✨ <strong>Materi RPP Terdeteksi:</strong> ${entry.materi}`;
+        if (activeMethod === 'DRILL' && !useCompanion) {
+            box.innerHTML = `🔁 <strong>Mode Drill Aktif:</strong> RPP otomatis memakai format <strong>Latihan</strong> (P3: -, P4: BSP 40').`;
             box.classList.remove('hidden');
+            return;
+        }
+
+        const entry = (window.WafaBankMateri && jilid && hal) ? window.WafaBankMateri.lookup(jilid, hal) : null;
+        const prevHalNum = activeModalStudent && activeModalStudent.student ? parseInt(activeModalStudent.student.latestHal, 10) : NaN;
+        const currHalNum = parseInt(hal, 10);
+        const suggestDrill = !useCompanion && ((prevHalNum >= 44) || currHalNum === 44);
+
+        if (entry || suggestDrill) {
+            let html = entry ? `✨ <strong>Materi RPP Terdeteksi:</strong> ${entry.materi}` : '';
+            if (suggestDrill) {
+                html += `<div class="drill-hint-row"><span>🔁 ${prevHalNum >= 44 ? 'Ananda sudah mencapai Hal. 44 (mengulang acak?)' : 'Sudah di Hal. 44 (tamat)'}.</span><button type="button" class="btn-inline-drill" id="btn-enable-drill-inline">Pakai Format Drill</button></div>`;
+            }
+            box.innerHTML = html;
+            box.classList.remove('hidden');
+            const drillBtn = document.getElementById('btn-enable-drill-inline');
+            if (drillBtn) {
+                drillBtn.addEventListener('click', () => {
+                    setSessionMethod('DRILL');
+                    updateModalMateriPreview();
+                    showToast('Metode sesi diubah ke Drill (Latihan).');
+                });
+            }
         } else {
             box.textContent = '';
             box.classList.add('hidden');
@@ -1121,6 +1162,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     'ttd-1': settings.ttdKepsek || '',
                     'ttd-2': settings.ttdGuru || ''
                 }, tajwidGharibFields);
+            } else if (activeMethod === 'DRILL' && window.WafaBankMateri) {
+                const drillFields = window.WafaBankMateri.buildDrillRppFields({
+                    jilid,
+                    bukuDisplay,
+                    saranaBook
+                });
+                rppOverrides = Object.assign({
+                    method: activeMethod,
+                    pertemuan: pertemuan,
+                    kelas: kelasDisplay,
+                    tanggal_raw: parsedDate.raw,
+                    tanggal: tanggalStr,
+                    'nama-2': activeTeacher,
+                    'ttd-1': settings.ttdKepsek || '',
+                    'ttd-2': settings.ttdGuru || ''
+                }, drillFields);
             } else {
                 const detectedMateri = (window.WafaBankMateri && hal && hal !== '...')
                     ? window.WafaBankMateri.lookup(jilid, hal)
@@ -1423,9 +1480,10 @@ document.addEventListener('DOMContentLoaded', () => {
             label.appendChild(btn);
         });
 
-        // Presets BSK / BSP
+        // Presets BSK / BSP / Drill
         document.getElementById('btn-p4-bsk').addEventListener('click', () => applyPresetToActiveRpp(BSK_PRESET));
         document.getElementById('btn-p4-bsp').addEventListener('click', () => applyPresetToActiveRpp(BSP_PRESET));
+        document.getElementById('btn-p4-drill').addEventListener('click', () => applyPresetToActiveRpp(DRILL_PRESET));
 
         // New / Copy / Delete RPP
         document.getElementById('btn-rpp-new').addEventListener('click', () => {
@@ -1580,7 +1638,11 @@ document.addEventListener('DOMContentLoaded', () => {
             'input-p4-keg': preset.p4Keg,
             'input-p4-waktu': preset.p4Waktu
         };
+        if (preset.materi !== undefined) updates['input-materi'] = preset.materi;
+        if (preset.indikator !== undefined) updates['input-indikator'] = preset.indikator;
+        if (preset.p2Waktu !== undefined) updates['input-p2-waktu'] = preset.p2Waktu;
         Object.entries(updates).forEach(([elId, val]) => {
+            if (val === undefined) return;
             const el = document.getElementById(elId);
             if (el) {
                 el.value = val;
@@ -1796,9 +1858,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.querySelectorAll('#method-toggle .seg-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('#method-toggle .seg-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                activeMethod = btn.dataset.method;
+                setSessionMethod(btn.dataset.method);
             });
         });
 
@@ -1827,7 +1887,18 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        document.getElementById('modal-jilid').addEventListener('change', updateModalMateriPreview);
+        document.getElementById('modal-jilid').addEventListener('change', e => {
+            const val = e.target.value;
+            const compTypeSel = document.getElementById('modal-companion-type');
+            if (/gharib|ghorib/i.test(val) && compTypeSel.value !== 'wafa-gharib') {
+                compTypeSel.value = 'wafa-gharib';
+                populateCompanionTopics('wafa-gharib');
+            } else if (/tajwid/i.test(val) && compTypeSel.value !== 'wafa-tajwid') {
+                compTypeSel.value = 'wafa-tajwid';
+                populateCompanionTopics('wafa-tajwid');
+            }
+            updateModalMateriPreview();
+        });
         document.getElementById('modal-hal').addEventListener('input', updateModalMateriPreview);
         document.getElementById('modal-companion-type').addEventListener('change', e => {
             populateCompanionTopics(e.target.value);
