@@ -181,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeBlockId = 'ALL';
     let activeMethod = 'BSK';
     let activeStatusFilter = 'ALL';
+    let activeRppClassFilter = 'ALL';
     let activeModalStudent = null;
     let currentZoom = 1;
 
@@ -846,6 +847,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function syncModalDrillState() {
         const drillCb = document.getElementById('modal-is-drill');
         const halInput = document.getElementById('modal-hal');
+        const compTopicSel = document.getElementById('modal-companion-topic');
         const stepper = halInput ? halInput.closest('.stepper-input') : null;
         if (!drillCb || !halInput) return;
 
@@ -853,6 +855,7 @@ document.addEventListener('DOMContentLoaded', () => {
         halInput.disabled = isDrill;
         halInput.placeholder = isDrill ? 'Drill (acak)' : '12';
         if (stepper) stepper.classList.toggle('is-disabled', isDrill);
+        if (compTopicSel) compTopicSel.disabled = isDrill;
     }
 
     function isQuranOrCompanionJilid(jilid) {
@@ -904,25 +907,28 @@ document.addEventListener('DOMContentLoaded', () => {
             compBox.classList.toggle('hidden', !useCompanion);
         }
         if (drillWrap) {
-            drillWrap.classList.toggle('hidden', useCompanion);
-            if (useCompanion && drillCb && drillCb.checked) {
-                drillCb.checked = false;
-                syncModalDrillState();
-            }
+            drillWrap.classList.remove('hidden');
         }
+
+        const isDrill = Boolean(drillCb && drillCb.checked);
 
         if (useCompanion) {
             const compType = document.getElementById('modal-companion-type').value;
             const compHukum = document.getElementById('modal-companion-topic').value;
+            const labelBuku = compType === 'wafa-gharib' ? 'Wafa Gharib' : 'Wafa Tajwid';
+            const jenisLabel = compType === 'wafa-gharib' ? 'Gharib' : 'Tajwid';
+            if (isDrill) {
+                box.innerHTML = `🔁 <strong>Mode Drill ${labelBuku}:</strong> ${formatJilidLabel(jilid)} dan Latihan ${jenisLabel} (P3: -, P4: BSP 40').`;
+                box.classList.remove('hidden');
+                return;
+            }
             if (compHukum) {
-                const labelBuku = compType === 'wafa-gharib' ? 'Wafa Gharib' : 'Wafa Tajwid';
                 box.innerHTML = `✨ <strong>Materi RPP Terdeteksi:</strong> ${formatJilidLabel(jilid)} &amp; ${compHukum} (${labelBuku})`;
                 box.classList.remove('hidden');
                 return;
             }
         }
 
-        const isDrill = Boolean(drillCb && drillCb.checked && !useCompanion);
         if (isDrill) {
             box.innerHTML = `🔁 <strong>Mode Drill Aktif:</strong> Pengulangan materi acak tanpa halaman khusus (RPP otomatis format <strong>Latihan</strong> · BSP 40').`;
             box.classList.remove('hidden');
@@ -1023,7 +1029,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const bacaRaw = selectedBaca ? selectedBaca.dataset.baca : '';
         const tulisRaw = selectedTulis ? selectedTulis.dataset.tulis : '';
         const jilid = document.getElementById('modal-jilid').value;
-        const isDrill = Boolean(document.getElementById('modal-is-drill').checked) && !isQuranOrCompanionJilid(jilid);
+        const isDrill = Boolean(document.getElementById('modal-is-drill').checked);
         const hal = isDrill ? '' : document.getElementById('modal-hal').value.trim();
 
         const formattedScore = {
@@ -1200,10 +1206,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     jilid,
                     hal,
                     companionType: compType,
-                    hukum: hukumName
+                    hukum: hukumName,
+                    isDrill: refIsDrill
                 });
                 rppOverrides = Object.assign({
-                    method: activeMethod,
+                    method: refIsDrill ? 'DRILL' : activeMethod,
                     pertemuan: pertemuan,
                     kelas: kelasDisplay,
                     tanggal_raw: parsedDate.raw,
@@ -1274,15 +1281,109 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================
-    // 8. ENGINE RPP A4 (TWO-WAY SYNC, TTD DIGITAL, CETAK PDF)
+    // 8. ENGINE RPP A4 (TWO-WAY SYNC, FILTER KELAS, TTD, CETAK PDF)
     // =========================================================
+    function getRppClassLabel(doc) {
+        if (!doc) return 'Lainnya';
+        const kelasRaw = String(doc.kelas || '').trim();
+        if (kelasRaw) {
+            const numMatch = kelasRaw.match(/^(\d+)/);
+            if (numMatch) return `Kelas ${numMatch[1]}`;
+            if (/^kelas\s+/i.test(kelasRaw)) return kelasRaw.replace(/^kelas\s+/i, 'Kelas ');
+            return kelasRaw;
+        }
+        const titleMatch = String(doc.title || '').match(/^(Kelas\s+\d+)/i);
+        if (titleMatch) return titleMatch[1].replace(/^kelas/i, 'Kelas');
+        return 'Lainnya';
+    }
+
+    function getRppClassCounts() {
+        const counts = {};
+        Object.values(rppDocs).forEach(doc => {
+            const label = getRppClassLabel(doc);
+            counts[label] = (counts[label] || 0) + 1;
+        });
+        return counts;
+    }
+
+    function getFilteredRppEntries() {
+        const entries = Object.entries(rppDocs);
+        if (activeRppClassFilter === 'ALL') return entries;
+        return entries.filter(([, doc]) => getRppClassLabel(doc) === activeRppClassFilter);
+    }
+
+    function renderRppClassFilters() {
+        const counts = getRppClassCounts();
+        const total = Object.keys(rppDocs).length;
+        const classNames = Object.keys(counts).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+        if (activeRppClassFilter !== 'ALL' && !counts[activeRppClassFilter]) {
+            activeRppClassFilter = 'ALL';
+        }
+
+        const pillsEl = document.getElementById('rpp-class-filter-pills');
+        if (pillsEl) {
+            pillsEl.innerHTML = '';
+            const mkPill = (value, label) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rpp-class-pill' + (activeRppClassFilter === value ? ' active' : '');
+                btn.textContent = label;
+                btn.addEventListener('click', () => {
+                    activeRppClassFilter = value;
+                    renderAllRppPages();
+                    updateRppSelector();
+                    loadRppSidebarFromActive();
+                });
+                pillsEl.appendChild(btn);
+            };
+            mkPill('ALL', `Semua (${total})`);
+            classNames.forEach(cls => mkPill(cls, `${cls} (${counts[cls]})`));
+        }
+
+        const stageSel = document.getElementById('rpp-stage-class-filter');
+        if (stageSel) {
+            stageSel.innerHTML = '';
+            const addOpt = (val, label) => {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = label;
+                if (activeRppClassFilter === val) opt.selected = true;
+                stageSel.appendChild(opt);
+            };
+            addOpt('ALL', `Semua Kelas (${total})`);
+            classNames.forEach(cls => addOpt(cls, `${cls} (${counts[cls]})`));
+        }
+
+        const filteredCount = getFilteredRppEntries().length;
+        const exportAllBtn = document.getElementById('btn-export-docx-all');
+        const printAllBtn = document.getElementById('btn-print-all');
+        if (exportAllBtn) {
+            exportAllBtn.textContent = activeRppClassFilter === 'ALL'
+                ? `📚 Unduh Semua (${filteredCount} .docx)`
+                : `📚 Unduh ${activeRppClassFilter} (${filteredCount} .docx)`;
+        }
+        if (printAllBtn) {
+            printAllBtn.textContent = activeRppClassFilter === 'ALL'
+                ? '🖨️ Cetak / PDF Semua'
+                : `🖨️ Cetak / PDF (${activeRppClassFilter})`;
+        }
+    }
+
     function renderAllRppPages() {
         const container = document.getElementById('preview-container');
         const template = document.getElementById('paper-template');
         container.innerHTML = '';
 
-        Object.keys(rppDocs).forEach(id => {
-            const doc = rppDocs[id];
+        renderRppClassFilters();
+        const filteredEntries = getFilteredRppEntries();
+
+        if (filteredEntries.length > 0 && !filteredEntries.some(([id]) => id === activeRppId)) {
+            activeRppId = filteredEntries[0][0];
+            localStorage.setItem(STORAGE_KEYS.activeRppId, activeRppId);
+        }
+
+        filteredEntries.forEach(([id, doc]) => {
             const clone = template.content.cloneNode(true);
             const paperEl = clone.querySelector('.paper');
             paperEl.dataset.docId = id;
@@ -1376,10 +1477,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateRppSelector() {
         const sel = document.getElementById('rpp-doc-selector');
         sel.innerHTML = '';
-        Object.keys(rppDocs).forEach(id => {
+        const filteredEntries = getFilteredRppEntries();
+        filteredEntries.forEach(([id, doc]) => {
             const opt = document.createElement('option');
             opt.value = id;
-            opt.textContent = rppDocs[id].title || 'Dokumen Tanpa Nama';
+            opt.textContent = doc.title || 'Dokumen Tanpa Nama';
             opt.selected = id === activeRppId;
             sel.appendChild(opt);
         });
@@ -1409,6 +1511,16 @@ document.addEventListener('DOMContentLoaded', () => {
             loadRppSidebarFromActive();
             updateActivePaperHighlight(true);
         });
+
+        const stageClassFilter = document.getElementById('rpp-stage-class-filter');
+        if (stageClassFilter) {
+            stageClassFilter.addEventListener('change', e => {
+                activeRppClassFilter = e.target.value || 'ALL';
+                renderAllRppPages();
+                updateRppSelector();
+                loadRppSidebarFromActive();
+            });
+        }
 
         document.getElementById('input-doc-title').addEventListener('input', e => {
             rppDocs[activeRppId].title = e.target.value;
@@ -1576,6 +1688,23 @@ document.addEventListener('DOMContentLoaded', () => {
             loadRppSidebarFromActive();
         });
 
+        document.getElementById('btn-rpp-clear-all').addEventListener('click', () => {
+            const count = Object.keys(rppDocs).length;
+            if (!confirm(`Hapus bersih SEMUA (${count}) dokumen RPP di arsip perangkat ini dan mulai lembaran baru?\n\nPastikan Anda sudah mengunduh Word (.docx) atau PDF sebelumnya.`)) {
+                return;
+            }
+            const freshId = 'rpp_' + Date.now();
+            rppDocs = {};
+            rppDocs[freshId] = createDefaultRppDoc('RPP Baru 1');
+            activeRppId = freshId;
+            activeRppClassFilter = 'ALL';
+            saveRppState();
+            renderAllRppPages();
+            updateRppSelector();
+            loadRppSidebarFromActive();
+            showToast('Arsip RPP dibersihkan. Lembar baru siap digunakan!');
+        });
+
         // Find & Replace
         document.getElementById('btn-replace-all').addEventListener('click', () => {
             const findStr = document.getElementById('input-find').value;
@@ -1637,9 +1766,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mobileWordBtn) mobileWordBtn.addEventListener('click', exportActiveWord);
 
         document.getElementById('btn-export-docx-all').addEventListener('click', () => {
-            const allList = Object.values(rppDocs);
+            const filteredList = getFilteredRppEntries().map(([, doc]) => doc);
+            if (filteredList.length === 0) {
+                showToast('Tidak ada RPP pada filter kelas ini.', true);
+                return;
+            }
             const safeTeacher = (activeTeacher || 'Semua_RPP_Wafa').replace(/[^a-zA-Z0-9_-]+/g, '_');
-            triggerDocxExport(allList, `RPP_Wafa_${safeTeacher}.docx`);
+            const suffix = activeRppClassFilter === 'ALL'
+                ? ''
+                : '_' + activeRppClassFilter.replace(/[^a-zA-Z0-9_-]+/g, '_');
+            triggerDocxExport(filteredList, `RPP_Wafa_${safeTeacher}${suffix}.docx`);
         });
 
         // Print (Cadangan PDF)

@@ -188,6 +188,10 @@
 
                 <!-- Document Manager -->
                 <div class="rpp-doc-bar">
+                    <div class="rpp-class-filter-wrap">
+                        <span class="rpp-filter-label">Filter Kelas:</span>
+                        <div class="rpp-class-filter-pills" id="rpp-class-filter-pills"></div>
+                    </div>
                     <div class="form-group-dark">
                         <label for="rpp-doc-selector">Dokumen RPP Aktif</label>
                         <select id="rpp-doc-selector"></select>
@@ -196,6 +200,7 @@
                         <button type="button" class="btn-dark-sm" id="btn-rpp-new">+ Baru</button>
                         <button type="button" class="btn-dark-sm" id="btn-rpp-copy">Salin</button>
                         <button type="button" class="btn-dark-sm danger" id="btn-rpp-delete">Hapus</button>
+                        <button type="button" class="btn-dark-sm danger" id="btn-rpp-clear-all" title="Hapus semua dokumen RPP &amp; mulai arsip baru">Bersihkan</button>
                     </div>
                 </div>
 
@@ -436,6 +441,7 @@
                 <div class="rpp-stage-toolbar no-print">
                     <div class="stage-left-actions">
                         <button type="button" class="btn-dark-sm" id="btn-open-rpp-panel">✏️ Edit Isi RPP</button>
+                        <select id="rpp-stage-class-filter" class="stage-class-select" title="Filter RPP per kelas"></select>
                         <button type="button" class="btn-gold-sm mobile-only-export" id="btn-export-docx-mobile">📥 Unduh Word</button>
                     </div>
                     <div class="stage-print-quick">
