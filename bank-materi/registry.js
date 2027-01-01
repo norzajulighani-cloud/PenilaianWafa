@@ -75,7 +75,7 @@
             ? `Al Qur’an Juz ${juzMatch[1]}`
             : (!isDrill && hal && hal !== '...' ? `Al Qur’an Hal. ${hal}` : 'Al Qur’an');
         const hukumClean = (hukum || '').trim() || (isGharib ? 'Bacaan Gharib' : "Mad Thobi'i");
-        const saranaPendamping = isGharib ? 'Al Qur’an\n\nWafa Gharib' : 'Al Qur’an\n\nWafa\nBT-6';
+        const saranaPendamping = isGharib ? 'Al Qur’an\nWafa Gharib' : 'Al Qur’an\nWafa BT-6';
 
         if (isDrill) {
             return {
@@ -95,9 +95,9 @@
                 'p3-waktu': '-',
                 'p4-keg': [
                     'Baca Simak Privat (BSP)',
-                    '- Guru memanggil murid satu per satu untuk membaca al qur’an secara privat di hadapan guru.',
-                    '- Murid yang tidak dipanggil mengerjakan tugas mandiri (menulis, murajaah, atau latihan lainnya).',
-                    '- Guru menilai bacaan masing-masing murid di buku Prestasi dan memberikan umpan balik langsung.'
+                    '- Guru memanggil murid satu per satu membaca Al Qur’an secara privat.',
+                    '- Murid lain mengerjakan tugas mandiri (menulis, murajaah, atau latihan).',
+                    '- Guru menilai bacaan murid di buku Prestasi dan memberi umpan balik.'
                 ].join('\n'),
                 'p4-sarana': saranaPendamping,
                 'p4-waktu': "40'",
@@ -111,7 +111,7 @@
             'judul-rpp': 'Rencana Pelaksanaan Pembelajaran (RPP) Tilawah Al Qur’an',
             buku: isGharib ? 'Al Qur’an didampingi Wafa Gharib' : 'Al Qur’an didampingi Wafa Tajwid',
             materi: `${quranPart} dan ${hukumClean}`,
-            indikator: `Murid Dapat Membaca Al Qur’an Sesuai Dengan Bacaan ${jenisLabel} (${hukumClean})`,
+            indikator: `Murid Dapat Membaca Al Qur’an Sesuai Bacaan ${jenisLabel} (${hukumClean})`,
             'waktu-total': "50'",
             'p1-keg': "a. Guru mengucapkan salam pembuka\nb. Guru mengajak murid untuk berdo'a bersama",
             'p1-sarana': '-',
@@ -121,20 +121,18 @@
             'p2-waktu': "0'",
             'p3-keg': [
                 'Penanaman Konsep',
-                `a. Penjelasan: Guru mengadakan simulasi konsep cara bacaan ${hukumClean} dan contohnya, murid mengikuti dan menirukan bacaan guru.`,
+                `a. Penjelasan: Guru mencontohkan cara bacaan ${hukumClean}, murid mengikuti dan menirukan.`,
                 'b. Pengulangan:',
-                `• Guru memberikan contoh hukum ${hukumClean} dan memberikan penekanan materi pada tulisan yang berwarna merah. Serta memberikan penjelasan terkait kesalahan dalam membaca hukum bacaan ${hukumClean}. Murid menyimak, mengikuti dan menirukan bacaan guru.`,
-                '• Guru memberikan contoh bacaan al qur’an dengan irama hijaz pada halaman yang telah ditentukan. Murid mengikuti dan menirukan bacaan guru.'
+                `• Guru memberi contoh hukum ${hukumClean}, menekankan tulisan berwarna merah, dan menjelaskan cara baca yang tepat.`,
+                '• Guru mencontohkan bacaan Al Qur’an berirama hijaz pada halaman yang ditentukan, murid menirukan.'
             ].join('\n'),
             'p3-sarana': saranaPendamping,
             'p3-waktu': "15'",
             'p4-keg': [
                 'Baca Simak Klasikal (BSK)',
-                `a. Murid yang terpilih diminta membacakan latihan hukum bacaan ${hukumClean} pada ayat al qur’an yang telah ditentukan, murid yang lain menyimak`,
-                '',
+                `a. Murid terpilih membacakan latihan hukum ${hukumClean} pada ayat yang ditentukan, murid lain menyimak`,
                 'Baca Simak Privat (BSP)',
-                'a. Murid membaca halaman al qur’an yang telah ditentukan bergantian',
-                'b. Guru menilai bacaan al qur’an murid'
+                'a. Murid membaca halaman Al Qur’an yang ditentukan bergantian, guru menilai bacaan murid'
             ].join('\n'),
             'p4-sarana': '',
             'p4-waktu': "25'",
