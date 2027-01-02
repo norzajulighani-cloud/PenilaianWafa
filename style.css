@@ -1565,7 +1565,8 @@ textarea.auto-resize {
 ======================================================== */
 .rpp-workspace {
     display: flex;
-    height: calc(100vh - 58px);
+    height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
     position: relative;
     overflow: hidden;
 }
@@ -1578,23 +1579,48 @@ textarea.auto-resize {
     display: flex;
     flex-direction: column;
     height: 100%;
-    z-index: 30;
+    min-height: 0;
+    z-index: 60;
     flex-shrink: 0;
+    overscroll-behavior: contain;
+}
+
+.rpp-panel-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
 }
 
 @media (max-width: 959px) {
     .rpp-editor-panel {
         position: fixed;
-        top: 58px;
+        top: 52px;
         left: 0;
         bottom: 0;
         width: 100%;
         max-width: 440px;
+        height: calc(100vh - 52px);
+        height: calc(100dvh - 52px);
         transform: translateX(-100%);
         transition: transform 0.22s ease;
     }
     .rpp-editor-panel.open-mobile {
         transform: translateX(0);
+    }
+    body.rpp-drawer-open {
+        overflow: hidden !important;
+        overscroll-behavior: none;
+    }
+    body.rpp-drawer-open .preview-container {
+        overflow: hidden !important;
+        touch-action: none;
+    }
+    body.rpp-drawer-open .floating-dock {
+        display: none !important;
     }
 }
 
@@ -1608,11 +1634,12 @@ textarea.auto-resize {
 }
 
 .rpp-panel-header {
-    padding: 14px 16px;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--gold-dim);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0;
 }
 .rpp-panel-header h2 {
     font-size: 14.5px;
@@ -1680,6 +1707,10 @@ textarea.auto-resize {
     grid-template-columns: repeat(3, 1fr);
     background: #031911;
     border-bottom: 1px solid var(--gold-dim);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex-shrink: 0;
 }
 .rpp-tab-btn {
     padding: 10px 6px;
@@ -1699,9 +1730,8 @@ textarea.auto-resize {
 }
 
 .rpp-tab-body {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 16px;
+    flex: 1 0 auto;
+    padding: 14px 16px 18px;
 }
 .rpp-tab-pane {
     display: none;
@@ -1770,12 +1800,13 @@ textarea.auto-resize {
 }
 
 .rpp-panel-footer {
-    padding: 12px 14px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--gold-dim);
     background: #031911;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+    flex-shrink: 0;
 }
 .btn-print-outline {
     padding: 10px 8px;

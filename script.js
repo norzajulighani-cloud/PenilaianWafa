@@ -448,6 +448,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('active'));
+        document.body.classList.remove('rpp-drawer-open');
+        const rppPanel = document.getElementById('rpp-editor-panel');
+        if (rppPanel) rppPanel.classList.remove('open-mobile');
         const target = document.getElementById(viewId);
         if (target) target.classList.add('active');
 
@@ -1830,11 +1833,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const panel = document.getElementById('rpp-editor-panel');
         document.getElementById('btn-open-rpp-panel').addEventListener('click', () => {
-            if (window.innerWidth < 960) panel.classList.add('open-mobile');
-            else panel.classList.toggle('collapsed-desktop');
+            if (window.innerWidth < 960) {
+                panel.classList.add('open-mobile');
+                document.body.classList.add('rpp-drawer-open');
+            } else {
+                panel.classList.toggle('collapsed-desktop');
+            }
         });
         document.getElementById('btn-toggle-rpp-panel').addEventListener('click', () => {
             panel.classList.remove('open-mobile');
+            document.body.classList.remove('rpp-drawer-open');
             if (window.innerWidth >= 960) panel.classList.add('collapsed-desktop');
         });
     }
