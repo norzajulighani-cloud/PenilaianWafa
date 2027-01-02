@@ -318,7 +318,7 @@
                 ${headerRowXml}
                 ${pRowsXml}
             </w:tbl>
-            ${makeParagraph(makeRun('', false, 8), { spaceAfter: 80, line: 160 })}
+            ${makeParagraph(makeRun('', false, 16), { spaceAfter: 160, line: 240 })}
         `;
 
         // 4. Tabel Tanda Tangan (4 baris x 3 kolom agar tanggal, jabatan, slot TTD, & nama 100% sejajar horizontal)

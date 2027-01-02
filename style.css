@@ -1954,7 +1954,7 @@ textarea.auto-resize {
 .main-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 10px;
+    margin-bottom: 18px;
 }
 .main-table th, .main-table td {
     border: 1px solid #000000;
@@ -1981,7 +1981,7 @@ textarea.auto-resize {
 .rpp-footer {
     width: 100%;
     display: block;
-    margin-top: 6px;
+    margin-top: 12px;
     page-break-inside: avoid;
     break-inside: avoid;
 }
